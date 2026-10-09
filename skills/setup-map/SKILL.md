@@ -1,0 +1,46 @@
+---
+name: setup-map
+description: "Map of the CloseYourIt skills: which one fits your situation, and which ones start only by hand."
+disable-model-invocation: true
+---
+
+# Mappa delle skill CloseYourIt
+
+Non serve ricordarle tutte: chiedi qui. Rispondi all'utente con la riga della tabella che corrisponde
+alla sua situazione, e con il comando da scrivere. Se la situazione non c'è, dillo.
+
+Le skill con `/` davanti partono **solo a mano**: le scrive l'utente, il modello non le avvia. Le
+altre partono anche da sole quando la richiesta corrisponde.
+
+## Prima volta
+
+| Situazione | Skill |
+|---|---|
+| Preparare un repository per le skill CloseYourIt (login, project key, fatti del progetto) | `/cyi:setup-init` |
+
+## Il flusso principale: dall'idea al rilascio
+
+1. `cyi:product-ideas-scout` cerca idee fuori (Product Hunt, concorrenti).
+2. `cyi:product-milestones-plan` mette in ordine idee, milestone e backlog, e converte le idee in ticket.
+3. `cyi:tickets-manage` crea o aggiorna il singolo ticket.
+4. `/cyi:tickets-autopilot` lavora il backlog da solo, un ticket alla volta.
+5. `cyi:delivery-releases-cut` taglia il rilascio con il tag; GitHub Actions fa il deploy.
+
+## Qualcosa non va
+
+| Situazione | Skill |
+|---|---|
+| Errori, lentezze, sito giù, alert in produzione | `cyi:observability-errors-triage` |
+| Bug nel codice, regressioni, casi limite | `cyi:code-bugs-hunt` |
+| CI rossa o lenta | `cyi:delivery-ci-analyze` |
+| Il prodotto intero: cosa funziona, cosa manca, quali ticket aprire | `/cyi:product-audit` |
+| Il sito non si trova su Google | `cyi:product-seo-audit` |
+| Gli assistenti AI non citano il prodotto | `cyi:product-geo-audit` |
+
+## Conoscenza
+
+| Situazione | Skill |
+|---|---|
+| Far conoscere un progetto all'AI (fotografia del repository) | `/cyi:kb-init` |
+| Salvare quello che si è imparato nella sessione | `cyi:kb-propose` |
+| Archiviare nella knowledge base le pagine accettate | `/cyi:kb-consolidate` |

@@ -1,0 +1,6 @@
+interface:
+  display_name: "CloseYourIt Deep Audit"
+  short_description: "Audit completo e prioritizzato del progetto nella cartella corrente"
+  default_prompt: "Usa $cyi:product-audit per fare l'audit completo di questo progetto."
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,4 @@
+interface:
+  display_name: "CloseYourIt Triage"
+  short_description: "Triage dei segnali: errori, metriche, uptime, log, alert"
+  default_prompt: "Usa $cyi:observability-errors-triage per fare il triage dei segnali di questo progetto."

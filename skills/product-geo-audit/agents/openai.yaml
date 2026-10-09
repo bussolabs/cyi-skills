@@ -1,0 +1,4 @@
+interface:
+  display_name: "CloseYourIt GEO Auditor"
+  short_description: "Audit della visibilità del sito negli assistenti AI"
+  default_prompt: "Usa $cyi:product-geo-audit per verificare come gli assistenti AI vedono e citano questo sito."

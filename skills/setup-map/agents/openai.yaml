@@ -1,0 +1,6 @@
+interface:
+  display_name: "CloseYourIt Mappa"
+  short_description: "Quale skill CloseYourIt usare in ogni situazione"
+  default_prompt: "Usa $cyi:setup-map per scegliere la skill giusta."
+policy:
+  allow_implicit_invocation: false

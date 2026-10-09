@@ -1,0 +1,4 @@
+interface:
+  display_name: "CloseYourIt"
+  short_description: "Gestisci i ticket CloseYourIt"
+  default_prompt: "Usa $cyi:tickets-manage per analizzare e gestire questo ticket CloseYourIt."

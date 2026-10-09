@@ -1,0 +1,6 @@
+interface:
+  display_name: "CloseYourIt KB Consolida"
+  short_description: "Archivia nel repo le pagine KB accettate"
+  default_prompt: "Usa $cyi:kb-consolidate per archiviare le pagine accettate e non ancora consolidate."
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,4 @@
+interface:
+  display_name: "CloseYourIt Bug Hunter"
+  short_description: "Trova e documenta bug verificati nel codice"
+  default_prompt: "Usa $cyi:code-bugs-hunt per analizzare questa codebase e correlare i bug con CloseYourIt."

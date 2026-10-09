@@ -1,0 +1,4 @@
+interface:
+  display_name: "CloseYourIt Release"
+  short_description: "Rilascio via tag: livello SemVer, changelog, verifica su CloseYourIt"
+  default_prompt: "Usa $cyi:delivery-releases-cut per fare il rilascio di questo progetto."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "CloseYourIt KB Inbox"
+  short_description: "Proponi alla knowledge base ciò che hai imparato in sessione"
+  default_prompt: "Usa $cyi:kb-propose per proporre in revisione quello che è emerso dal lavoro appena fatto."

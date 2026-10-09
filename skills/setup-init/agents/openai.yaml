@@ -1,0 +1,6 @@
+interface:
+  display_name: "CloseYourIt Init"
+  short_description: "Prepara il repository per le skill CloseYourIt"
+  default_prompt: "Usa $cyi:setup-init per preparare questo repository per le skill CloseYourIt."
+policy:
+  allow_implicit_invocation: false

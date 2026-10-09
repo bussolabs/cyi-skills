@@ -1,0 +1,4 @@
+interface:
+  display_name: "CloseYourIt SEO Auditor"
+  short_description: "Audit SEO di un sito live con ticket deduplicati"
+  default_prompt: "Usa $cyi:product-seo-audit per fare l'audit SEO di questo sito."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "CloseYourIt CI Analyzer"
+  short_description: "Analizza una run CI: errori, deprecation, tempi"
+  default_prompt: "Usa $cyi:delivery-ci-analyze per analizzare questa run CI e dirmi cosa non va."

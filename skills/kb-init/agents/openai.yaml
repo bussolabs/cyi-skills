@@ -1,0 +1,6 @@
+interface:
+  display_name: "CloseYourIt KB Init"
+  short_description: "Fotografia del progetto pubblicata come pagine KB"
+  default_prompt: "Usa $cyi:kb-init per pubblicare la fotografia di questo progetto nella knowledge base."
+policy:
+  allow_implicit_invocation: false

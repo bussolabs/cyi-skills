@@ -1,0 +1,4 @@
+interface:
+  display_name: "CloseYourIt Idea Scout"
+  short_description: "Idee e bisogni presi da Product Hunt e concorrenti"
+  default_prompt: "Usa $cyi:product-ideas-scout per cercare idee nuove per questo progetto."

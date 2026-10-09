@@ -1,0 +1,4 @@
+interface:
+  display_name: "CloseYourIt Planning"
+  short_description: "Idee, milestone, backlog e alert in un piano"
+  default_prompt: "Usa $cyi:product-milestones-plan per proporre cosa lavorare dopo su questo progetto."
