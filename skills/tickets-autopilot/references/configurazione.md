@@ -37,7 +37,7 @@ cambiare un default.
 
 - Sourceare `scripts/lib.sh` e caricare la mappatura degli stati dell'organizzazione, sovrascrivibile
   con `AUTOPILOT_ST_*` (da esportare prima di lanciare il driver).
-- `AUTOPILOT_WORKDIR="${SCRATCH:-/tmp}/cyi:tickets-autopilot"`.
+- `AUTOPILOT_WORKDIR="${SCRATCH:-/tmp}/cyi-tickets-autopilot"`.
 - `AUTOPILOT_TEMPLATE` su `scripts/prompt-template.txt`.
 - Gli stati servono al prompt e a disfare uno stato che il worker ha messo su un lavoro che non è
   esistito. Se `ST_OPEN`, `ST_IN_PROGRESS` e `ST_IN_REVIEW` non sono esportati, il driver chiama da

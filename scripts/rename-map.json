@@ -23,5 +23,7 @@
   "closeyourit-analysis:dead-code": "cyi:code-deadcode-find",
   "closeyourit-autopilot/scripts/": "tickets-autopilot/scripts/",
   "/tmp/closeyourit-autopilot": "/tmp/cyi-tickets-autopilot",
-  "closeyourit-seo-auditor/1.0": "cyi-seo-auditor/1.0"
+  "closeyourit-seo-auditor/1.0": "cyi-seo-auditor/1.0",
+  "/closeyourit-autopilot\"": "/cyi-tickets-autopilot\"",
+  "\"closeyourit-autopilot\"": "\"cyi-tickets-autopilot\""
 }

@@ -25,7 +25,7 @@ const LINE = /^\[(\w+) (\d{2}):(\d{2}):(\d{2})\] TICKET-(START|MERGED) ([A-Z0-9]
 function logDirectories() {
   const dirs = [];
   const workdir = process.env.AUTOPILOT_WORKDIR
-    || path.join(process.env.SCRATCH || "/tmp", "cyi:tickets-autopilot");
+    || path.join(process.env.SCRATCH || "/tmp", "cyi-tickets-autopilot");
   dirs.push(path.join(workdir, "logs"));
 
   // Runs launched as Claude Code jobs leave their logs under <config dir>/jobs/<id>/tmp/...
@@ -34,7 +34,7 @@ function logDirectories() {
   if (fs.existsSync(jobs)) {
     for (const entry of fs.readdirSync(jobs, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
-      dirs.push(path.join(jobs, entry.name, "tmp", "cyi:tickets-autopilot", "logs"));
+      dirs.push(path.join(jobs, entry.name, "tmp", "cyi-tickets-autopilot", "logs"));
     }
   }
   return dirs.filter((d) => fs.existsSync(d));
