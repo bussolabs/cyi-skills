@@ -1,0 +1,92 @@
+{
+  "skills": [
+    {
+      "name": "tickets-manage",
+      "manual": false
+    },
+    {
+      "name": "tickets-autopilot",
+      "manual": true
+    },
+    {
+      "name": "observability-errors-triage",
+      "manual": false
+    },
+    {
+      "name": "delivery-releases-cut",
+      "manual": false
+    },
+    {
+      "name": "delivery-ci-analyze",
+      "manual": false
+    },
+    {
+      "name": "code-bugs-hunt",
+      "manual": false
+    },
+    {
+      "name": "product-milestones-plan",
+      "manual": false
+    },
+    {
+      "name": "product-ideas-scout",
+      "manual": false
+    },
+    {
+      "name": "product-audit",
+      "manual": true
+    },
+    {
+      "name": "product-seo-audit",
+      "manual": false
+    },
+    {
+      "name": "product-geo-audit",
+      "manual": false
+    },
+    {
+      "name": "kb-init",
+      "manual": true
+    },
+    {
+      "name": "kb-propose",
+      "manual": false
+    },
+    {
+      "name": "kb-consolidate",
+      "manual": true
+    },
+    {
+      "name": "setup-init",
+      "manual": true
+    },
+    {
+      "name": "setup-map",
+      "manual": true
+    },
+    {
+      "name": "tickets-triage",
+      "manual": true
+    },
+    {
+      "name": "tickets-plan",
+      "manual": true
+    },
+    {
+      "name": "tickets-implement",
+      "manual": true
+    },
+    {
+      "name": "tickets-release-staging",
+      "manual": true
+    },
+    {
+      "name": "tickets-release-production",
+      "manual": true
+    },
+    {
+      "name": "code-deadcode-find",
+      "manual": false
+    }
+  ]
+}

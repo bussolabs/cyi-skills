@@ -1,0 +1,13 @@
+{
+  "name": "cyi-skills",
+  "owner": {
+    "name": "CloseYourIt"
+  },
+  "plugins": [
+    {
+      "name": "cyi",
+      "source": "./",
+      "description": "Agent skills for CloseYourIt: tickets, triage, audits, planning, releases and backlog autopilot through the cyi CLI."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "cyi-skills",
+  "interface": {
+    "displayName": "CloseYourIt"
+  },
+  "plugins": [
+    {
+      "name": "cyi",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
