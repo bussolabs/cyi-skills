@@ -1,9 +1,14 @@
-# Contratti vendorizzati (CYSK-33)
+# Contratti vendorizzati
 
-Copie **byte per byte** dei bundle canonici di
-[`closeyourit-docs/contracts`](https://github.com/bussolabs/closeyourit-docs/tree/main/contracts),
-pinnate da un `LOCK.json` accanto alla cartella della versione. Le prove di questo repository leggono
-questi file invece di ricordarsi cosa diceva il contratto.
+Copie dei bundle canonici dei contratti CloseYourIt, che vivono in un repository privato, pinnate da
+un `LOCK.json` accanto alla cartella della versione. Le prove di questo repository leggono questi file
+invece di ricordarsi cosa diceva il contratto.
+
+**Copia ripulita.** Rispetto al canonico, README, descrizioni ed esempi sono ripuliti dai riferimenti
+all'installazione di chi mantiene il progetto (codici ticket, nomi di repository, persone). La
+semantica degli schemi e' la stessa: tipi, campi obbligatori, enum, nomi dei campi e `$id` non
+cambiano. Per questo `SHA256SUMS` e il `sha256sums` del `LOCK` descrivono la copia ripulita, non i
+byte del canonico; `commit` resta il commit canonico da cui la copia e' partita.
 
 | Bundle | Chi lo usa qui |
 |---|---|
@@ -20,20 +25,23 @@ Quando il canonico cambia, la copia si **rifa'**, non si modifica a mano:
 
 ```sh
 rm -rf test/contracts/agent-clarification/v1
-cp -R <closeyourit-docs>/contracts/agent-clarification/v1 test/contracts/agent-clarification/v1
+cp -R <contratti-canonici>/agent-clarification/v1 test/contracts/agent-clarification/v1
+```
+
+poi si ripete la pulizia (nessun riferimento all'installazione, semantica degli schemi intatta), si
+riscrive `SHA256SUMS` e si stampa il suo digest:
+
+```sh
+(cd test/contracts/agent-clarification/v1 && find . -type f ! -name SHA256SUMS | sort | xargs shasum -a 256 > SHA256SUMS)
 shasum -a 256 test/contracts/agent-clarification/v1/SHA256SUMS
 ```
 
-e nel `LOCK.json` si aggiornano `commit` (il commit di `closeyourit-docs` su `main` da cui si e'
-copiato, che deve esistere davvero) e `sha256sums` (il digest appena stampato). Una patch anticipata
-sarebbe `commit: null` con una nota: qui non e' ammessa, e `contract-vendored.test.mjs` la rifiuta.
+e nel `LOCK.json` si aggiornano `commit` (il commit canonico su `main` da cui si e' copiato, che deve
+esistere davvero) e `sha256sums` (il digest appena stampato). Una patch anticipata sarebbe
+`commit: null` con una nota: qui non e' ammessa, e `contract-vendored.test.mjs` la rifiuta.
 
 ## Cosa questi controlli NON vedono
 
-Che il commit pinnato sia ancora l'ultimo del canonico. Per saperlo serve leggere
-`closeyourit-docs`, che e' privato: il workflow riusabile
-`bussolabs/closeyourit-docs/.github/workflows/contracts-sync.yml` fa esattamente quel confronto, ma
-pretende un secret `docs_token` con `contents: read` su quel repository, e questo repository oggi non
-ce l'ha (`gh secret list` elenca solo `CYI_PIN_TOKEN`). Non e' stato aggiunto un job che passa sempre
-al suo posto: appena il token esiste, il chiamante e' quello documentato in
-`closeyourit-docs/contracts/README.md`, con `lock_path: test/contracts/<nome>/LOCK.json`.
+Che il commit pinnato sia ancora l'ultimo del canonico. Per saperlo serve leggere il repository
+canonico, che e' privato, e questo repository non ha una credenziale per farlo. Non e' stato aggiunto
+un job che passa sempre al suo posto.

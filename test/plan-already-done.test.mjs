@@ -1,4 +1,4 @@
-// plan-already-done.test.mjs — CYRA-675.
+// plan-already-done.test.mjs
 //
 // The «check whether it is already done» step is the only thing in the whole system that closes a ticket
 // without anyone approving. It lives in a text file, and a text file gets rewritten: a rewrite that

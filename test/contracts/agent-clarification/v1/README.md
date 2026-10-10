@@ -17,12 +17,12 @@ Stato del ciclo di chiarimenti di un ticket, letto da
 }
 ```
 
-## Perché esiste (CYRA-221)
+## Perché esiste
 
 Fino a questo contratto lo stato del ciclo viveva nel **testo dei commenti**: il marker
-`<!-- closeyourit-autopilot:waiting:v1 cycle=N -->` scritto da `closeyourit-rails` e ri-parsato con
-un regex duplicato in `closeyourit-skills` (`skills/triage/scripts/clarification-state.mjs`) e in
-`closeyourit-automator` (`src/lib/clarification.ts`). Tre implementazioni della stessa cosa in tre
+`<!-- closeyourit-autopilot:waiting:v1 cycle=N -->` scritto dal server e ri-parsato con
+un regex duplicato nelle skill (`clarification-state.mjs` del triage) e nell'host dell'agente.
+Tre implementazioni della stessa cosa in tre
 repository: un commento riformattato cambiava lo stato di una lavorazione, e la copia divergente di
 un lettore lo cambiava solo per lui.
 
@@ -54,6 +54,6 @@ repository un giorno divergono, e nessuno se ne accorge finché un ticket non si
 Invertire 1 e 3 fa tornare `{state:'ready',cycles:0}` per ogni ticket: la lavorazione richiede il
 chiarimento a ogni giro, per sempre, senza mai escalare.
 
-Nota per i lettori: `ANY_MARKER_PATTERN` dell'automator considera **risposta del cliente** qualunque
+Nota per i lettori: `ANY_MARKER_PATTERN` dell'host dell'agente considera **risposta del cliente** qualunque
 commento senza marker. Le righe di servizio scritte dall'app (`kind: "service"` in
 `CommentSerializer`) vanno ignorate, o sbloccano un ticket a cui nessuno ha risposto.

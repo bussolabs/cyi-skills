@@ -3,7 +3,7 @@
   "reviewer_runtime": "codex",
   "result": {
     "contract_version": 2,
-    "code": "CYRA-660",
+    "code": "ABC-660",
     "state": "blocked",
     "failure": {
       "category": "invalid_plan",

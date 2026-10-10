@@ -1,6 +1,6 @@
 // skill-commands.test.mjs — every command written in the skills must be RUNNABLE under the guardrails.
 //
-// The automator's guardrails (assets/guardrails/hooks/guard-branch-push.mjs) refuse fail-closed
+// The agent host's guardrails (its branch-push hook) refuse fail-closed
 // ANY Bash command containing expansions or globs, and every Git command other than a minimal
 // read or the push to the ticket branch. A skill documenting a command outside these rules
 // is not a style defect: that step is not executed, and the session ends without delivering.

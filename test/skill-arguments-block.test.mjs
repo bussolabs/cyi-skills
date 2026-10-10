@@ -1,4 +1,4 @@
-// skill-arguments-block.test.mjs — CYSK-34: the trusted dispatch lives in a block of its own.
+// skill-arguments-block.test.mjs — the trusted dispatch lives in a block of its own.
 //
 // The host passes the session `/<plugin>:<skill> CODE\n\n# Piano approvato…\n# Numero di versione…`:
 // all that text reaches the skill as `$ARGUMENTS` (verified with a test plugin). But the

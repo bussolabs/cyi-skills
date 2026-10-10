@@ -1,4 +1,4 @@
-// skill-enums-listed.test.mjs — CYSK-34: the values the contract allows are written in the prompt.
+// skill-enums-listed.test.mjs — the values the contract allows are written in the prompt.
 //
 // On 2026-09-02 the model invented `failure.category: "unrelated_pre_existing_failure"` and
 // `acceptance_evidence.status: "pending"`, and once a JSON with keys no version of the
@@ -95,7 +95,7 @@ test('the autopilot examples show partial, missing and not_run, not only the hap
   for (const v of ['"partial"', '"missing"', '"not_run"']) assert.ok(text.includes(v), `an example with ${v} is missing`)
 })
 
-// CYRA-876: every example left `deviations` and `risks` empty, so the model never saw their shape and
+// Every example left `deviations` and `risks` empty, so the model never saw their shape and
 // wrote deviations as plain strings. The host rejected the whole delivery (C422-WORKFLOW-001).
 test('the autopilot examples show one filled item for every object list of the work report', () => {
   const reports = examples('skills/tickets-implement/references/autopilot-flow.md').map((e) => e.work_report).filter(Boolean)
@@ -113,7 +113,7 @@ test('the autopilot examples show one filled item for every object list of the w
   }
 })
 
-// CYRA-877: the model does not always open references/autopilot-flow.md, so the example there is not
+// The model does not always open references/autopilot-flow.md, so the example there is not
 // enough. The shape of every object list of the work report must be written in SKILL.md itself.
 test('SKILL.md names the keys of every object list of the work report', () => {
   const text = read('skills/tickets-implement/SKILL.md')

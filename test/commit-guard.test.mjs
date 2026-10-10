@@ -26,7 +26,7 @@ function repoOn(branch) {
   const sessionDir = path.join(dir, '.closeyourit', 'session')
   mkdirSync(sessionDir, {recursive: true})
   const messageFile = path.join(sessionDir, 'commit-message.txt')
-  writeFileSync(messageFile, 'CYRA-132: cambia qualcosa\n')
+  writeFileSync(messageFile, 'ABC-132: cambia qualcosa\n')
   return {dir, git, sessionDir, messageFile}
 }
 
@@ -40,14 +40,14 @@ function runCommit(dir, messageFile) {
 }
 
 test('commits on the ticket branch', () => {
-  const {dir, git, messageFile} = repoOn('ticket/CYRA-132')
+  const {dir, git, messageFile} = repoOn('ticket/ABC-132')
   writeFileSync(path.join(dir, 'file.txt'), 'contenuto\n')
   const result = runCommit(dir, messageFile)
   assert.equal(result.status, 0)
   const record = JSON.parse(result.stdout)
   assert.equal(record.committed, true)
-  assert.equal(record.branch, 'ticket/CYRA-132')
-  assert.match(git('log', '-1', '--pretty=%s'), /CYRA-132: cambia qualcosa/)
+  assert.equal(record.branch, 'ticket/ABC-132')
+  assert.match(git('log', '-1', '--pretty=%s'), /ABC-132: cambia qualcosa/)
 })
 
 test('refuses a branch that is not the ticket\'s', () => {
@@ -59,14 +59,14 @@ test('refuses a branch that is not the ticket\'s', () => {
 })
 
 test('without changes it fails instead of claiming success', () => {
-  const {dir, messageFile} = repoOn('ticket/CYRA-132')
+  const {dir, messageFile} = repoOn('ticket/ABC-132')
   const result = runCommit(dir, messageFile)
   assert.equal(result.status, 2)
   assert.match(result.stderr, /nothing to commit/)
 })
 
 test('the session scratch files do not end up in the commit', () => {
-  const {dir, git, sessionDir, messageFile} = repoOn('ticket/CYRA-132')
+  const {dir, git, sessionDir, messageFile} = repoOn('ticket/ABC-132')
   writeFileSync(path.join(dir, 'file.txt'), 'contenuto\n')
   writeFileSync(path.join(sessionDir, 'pr-body.md'), '## Riepilogo\n')
   assert.equal(runCommit(dir, messageFile).status, 0)
@@ -75,7 +75,7 @@ test('the session scratch files do not end up in the commit', () => {
 })
 
 test('an empty message is an error, not a commit without a description', () => {
-  const {dir} = repoOn('ticket/CYRA-132')
+  const {dir} = repoOn('ticket/ABC-132')
   const empty = path.join(dir, 'empty.txt')
   writeFileSync(empty, '')
   writeFileSync(path.join(dir, 'file.txt'), 'contenuto\n')
@@ -105,7 +105,7 @@ function canBindMount() {
 // `git add -A` aborts ("can only add regular files"): the work never becomes a commit. A bind mount
 // needs root, so the test runs only where sudo is free.
 test('skips the sandbox stubs: /dev/null mounted over untracked files', {skip: !canBindMount() && 'needs Linux and passwordless sudo'}, (t) => {
-  const {dir, git, messageFile} = repoOn('ticket/CYRA-132')
+  const {dir, git, messageFile} = repoOn('ticket/ABC-132')
   writeFileSync(path.join(dir, 'file.txt'), 'contenuto\n')
   mkdirSync(path.join(dir, '.claude'))
   const stubs = [path.join(dir, '.bashrc'), path.join(dir, '.claude', 'settings.json')]
@@ -119,10 +119,10 @@ test('skips the sandbox stubs: /dev/null mounted over untracked files', {skip: !
   assert.deepEqual(committed, ['file.txt'])
 })
 
-// GitHub refuses workflow files from the automator's GitHub App (no `workflows` permission): the work
+// GitHub refuses workflow files from the agent host's GitHub App (no `workflows` permission): the work
 // was committed, then every push failed and the ticket blocked. Refusing at commit names the problem first.
 test('refuses a change under .github/workflows and stages nothing', () => {
-  const {dir, git, messageFile} = repoOn('ticket/CYRA-132')
+  const {dir, git, messageFile} = repoOn('ticket/ABC-132')
   mkdirSync(path.join(dir, '.github', 'workflows'), {recursive: true})
   writeFileSync(path.join(dir, '.github', 'workflows', 'ci.yml'), 'on: push\n')
   writeFileSync(path.join(dir, 'file.txt'), 'contenuto\n')

@@ -3,7 +3,7 @@
   "reviewer_runtime": "opencode",
   "result": {
     "contract_version": 2,
-    "code": "CYRA-660",
+    "code": "ABC-660",
     "state": "submitted-for-approval",
     "plan": {
       "summary": "Rendere il piano leggibile.",

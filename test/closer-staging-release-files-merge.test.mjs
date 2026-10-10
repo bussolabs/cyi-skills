@@ -1,4 +1,4 @@
-// closer-staging-release-files-merge.test.mjs — CYSK-35.
+// closer-staging-release-files-merge.test.mjs
 //
 // A ticket's worktree is not the truth about CHANGELOG.md: it is born when the ticket is born and never
 // moves again, while the base branch moves on. As long as `fold_release_files` took the worktree file
@@ -53,7 +53,7 @@ function repoWithAdvancedBase({worktree, base, ancestor}) {
   const baseRef = git('rev-parse', 'HEAD').trim()
 
   // The ticket branch stays split off from the ancestor, and the worktree holds its version of the file.
-  git('checkout', '-q', '-b', 'ticket/CYSK-35', splitPoint)
+  git('checkout', '-q', '-b', 'ticket/DEF-35', splitPoint)
   writeFileSync(path.join(dir, 'CHANGELOG.md'), worktree)
   git('add', '-A')
   git('commit', '-q', '-m', 'ticket work')
@@ -177,9 +177,9 @@ test('LAB-194: the union of git 2.43 drops the blank line between the two new se
   assert.match(changelogAt(repo, result.commit), /- this ticket\n\n## \[0\.141\.0\]/u, 'the two sections must stay apart by one blank line')
 })
 
-// CYAU-254 — the LAB-194 blank-line repair ran over the whole file: an OLD heading published without a blank
-// line before it got one, the byte-for-byte check saw history changed and the release stopped (CYRA-873).
-test('CYAU-254: an old heading without a blank line before it stays as published', () => {
+// The blank-line repair of the test above ran over the whole file: an OLD heading published without a blank
+// line before it got one, the byte-for-byte check saw history changed and the release stopped.
+test('an old heading without a blank line before it stays as published', () => {
   const tight = `${HISTORY}- last old entry\n## [0.120.0] - 2026-07-01\n\n- glued heading\n`
   const repo = repoWithAdvancedBase({
     ancestor: `# Changelog\n\n## [Unreleased]\n\n${tight}`,

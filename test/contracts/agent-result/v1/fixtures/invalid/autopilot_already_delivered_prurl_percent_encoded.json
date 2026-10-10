@@ -1,12 +1,12 @@
 {
-  "code": "CYAU-97",
+  "code": "XYZ-97",
   "state": "already-delivered",
   "gate": {
     "passed": null
   },
   "cycles": 0,
   "delivery": {
-    "prUrl": "https://github.com/bussolabs/closeyourit%2Drails/pull/123",
+    "prUrl": "https://github.com/acme/my%2Dapp/pull/123",
     "cyiStatus": "in_review",
     "autoMerged": false
   },

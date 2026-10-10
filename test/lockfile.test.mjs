@@ -38,7 +38,7 @@ function run(dir, bin) {
 }
 
 test('regenerates the lockfile with scripts and pnpmfile hooks off', () => {
-  const {dir, bin, log} = setup('ticket/CYAU-211')
+  const {dir, bin, log} = setup('ticket/XYZ-211')
   const result = run(dir, bin)
   assert.equal(result.status, 0, result.stderr)
   const [cwd, args] = readFileSync(log, 'utf8').trim().split('|')
@@ -55,7 +55,7 @@ test('refuses a branch that is not the ticket\'s', () => {
 })
 
 test('refuses a repository without pnpm-lock.yaml', () => {
-  const {dir, bin} = setup('ticket/CYAU-211', {lock: false})
+  const {dir, bin} = setup('ticket/XYZ-211', {lock: false})
   const result = run(dir, bin)
   assert.equal(result.status, 2)
   assert.match(result.stderr, /pnpm-lock\.yaml/)

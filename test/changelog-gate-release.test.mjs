@@ -1,4 +1,4 @@
-// changelog-gate-release.test.mjs — CYSK-3.
+// changelog-gate-release.test.mjs
 //
 // The changelog entry is asked of the REPOSITORY, on the commit about to be tagged, and BEFORE
 // anything that cannot be undone. Before, the gate switched on the repository TYPE, and
@@ -70,7 +70,7 @@ for (const [name, lib] of [['tickets-release-production', PROD_LIB], ['tickets-r
   })
 }
 
-// CYAU-232 — staging already receives its number, and production requires `## [X.Y.Z]` on the sealed
+// Staging already receives its number, and production requires `## [X.Y.Z]` on the sealed
 // commit it cannot change. A filled `## [Unreleased]` passed here and then stopped every production run.
 test('closer-staging: staging requires the exact version heading, a filled Unreleased is not enough', () => {
   assert.equal(ask(STAGING_LIB, 'changelog_ready', repoWith(CANONICAL), '1.4.0'), true)
@@ -95,7 +95,7 @@ test('the gate sits BEFORE everything that cannot be undone', () => {
   const stag = readFileSync(STAGING_RELEASE, 'utf8').split('\n')
   const gate = stag.findIndex((l) => /changelog_gate "\$MERGE"/.test(l))
   const push = stag.findIndex((l) => /run git -C "\$CWD" push origin "\$\{MERGE/.test(l))
-  // CYSK-4 put the tag creation inside an `if` (the tag is created only where a staging channel
+  // The tag creation sits inside an `if` (the tag is created only where a staging channel
   // exists), so the line is indented: look for the command, not the column it sits in.
   const tagS = stag.findIndex((l) => /run git -C "\$CWD" tag "\$TAG"/.test(l))
   assert.ok(gate > 0 && push > 0 && tagS > 0, 'closer-staging: gate, push or tag not found: update this test')

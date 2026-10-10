@@ -1,6 +1,6 @@
 {
-  "repository": "https://github.com/bussolabs/closeyourit-docs",
+  "repository": "private CloseYourIt contracts repository",
   "commit": "9f42de03987b9ba4a7dc74b8fd10c96cc03e9daf",
   "contract": "agent-result/v1",
-  "sha256sums": "7f23062a89f0c0cd5007eebcf78309e8112c4163233d9862760554111050b51a"
+  "sha256sums": "c260e0ee4d4848eb7b61c66e0f1c05ce646bc79d0c5ec78096c604200757bd2e"
 }

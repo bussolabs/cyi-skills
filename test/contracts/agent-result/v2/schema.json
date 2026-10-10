@@ -19,7 +19,7 @@
       ]
     },
     "reviewer_runtime": {
-      "description": "The engine that reviewed the work. OpenCode only reviews (CYAU-228), so it is never a runtime.",
+      "description": "The engine that reviewed the work. OpenCode only reviews, so it is never a runtime.",
       "enum": [
         "claude",
         "codex",
@@ -472,7 +472,7 @@
       }
     },
     "clarification_question": {
-      "description": "Una domanda di chiarimento: il solo testo, oppure il testo con 2-4 risposte proposte, al massimo una consigliata. Solo la consigliata può portare `reason`, una riga sul perché (CYRA-1033).",
+      "description": "Una domanda di chiarimento: il solo testo, oppure il testo con 2-4 risposte proposte, al massimo una consigliata. Solo la consigliata può portare `reason`, una riga sul perché.",
       "oneOf": [
         { "type": "string", "minLength": 1 },
         {

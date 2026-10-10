@@ -1,5 +1,5 @@
 {
-  "code": "CYAU-97",
+  "code": "XYZ-97",
   "state": "delivered",
   "gate": {
     "passed": true
@@ -9,7 +9,7 @@
   },
   "cycles": 1,
   "delivery": {
-    "prUrl": "https://github.com/bussolabs/closeyourit-rails/pull/0",
+    "prUrl": "https://github.com/acme/app/pull/0",
     "cyiStatus": "in_review",
     "autoMerged": false
   }

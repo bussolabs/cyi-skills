@@ -104,12 +104,12 @@ test('refuses uncommitted changes, so no local work is mixed into the merge', ()
   assert.equal(readFileSync(path.join(work, 'b.txt'), 'utf8'), 'not committed\n')
 })
 
-// CYAU-255 — sibling security tickets on one repository: main released 0.7.5 right under [Unreleased] while
+// Sibling tickets on one repository: main released 0.7.5 right under [Unreleased] while
 // the ticket added its entry there. Nothing was removed on either side, so both are kept: the ticket's
-// unreleased entry first, then the new version section (NEGO-41, ALEX-79).
+// unreleased entry first, then the new version section.
 const CHANGELOG = (top) => `# Changelog\n\n## [Unreleased]\n\n${top}## [0.7.4] - 2026-09-27\n\n- old entry\n`
 
-test('CYAU-255: a CHANGELOG where both sides only added at the top merges, unreleased entry first', () => {
+test('a CHANGELOG where both sides only added at the top merges, unreleased entry first', () => {
   const {work, git, advanceMain, commitTicket} = setup('ticket/NEGO-41')
   advanceMain('CHANGELOG.md', CHANGELOG(''))
   git('fetch', '--quiet', 'origin', 'main'); git('merge', '--quiet', 'origin/main')
@@ -126,7 +126,7 @@ test('CYAU-255: a CHANGELOG where both sides only added at the top merges, unrel
   assert.equal(git('status', '--porcelain').trim(), '')
 })
 
-test('CYAU-255: a CHANGELOG line rewritten on both sides still aborts', () => {
+test('a CHANGELOG line rewritten on both sides still aborts', () => {
   const {work, git, advanceMain, commitTicket} = setup('ticket/NEGO-42')
   advanceMain('CHANGELOG.md', CHANGELOG('- shared\n\n'))
   git('fetch', '--quiet', 'origin', 'main'); git('merge', '--quiet', 'origin/main')

@@ -41,7 +41,7 @@ function gate(answer, {workflow = true} = {}) {
     writeFileSync(path.join(dir, '.github/workflows/ci.yml'), 'on:\n  pull_request:\n    branches: [main]\n')
   }
 
-  const script = `. ${JSON.stringify(LIB)}; pr_gate ticket/CYRA-1 ${JSON.stringify(dir)}`
+  const script = `. ${JSON.stringify(LIB)}; pr_gate ticket/ABC-1 ${JSON.stringify(dir)}`
   try {
     return execFileSync('bash', ['-c', script], {
       stdio: 'pipe', encoding: 'utf8', env: {...process.env, PATH: `${bin}:${process.env.PATH}`},
@@ -146,7 +146,7 @@ test('release on green and on unverified, not on red nor on unknown', () => {
   }
 })
 
-// CYSK-34 — an ALREADY MERGED proposal has `mergeable: UNKNOWN` forever: GitHub does not recompute what
+// An ALREADY MERGED proposal has `mergeable: UNKNOWN` forever: GitHub does not recompute what
 // is no longer there to merge. Treating it as «I do not know» stopped the release on retry exactly when
 // the work was already in main: the gate was closed on a gate already passed.
 test('an already merged proposal comes out as merged, not as I do not know', () => {

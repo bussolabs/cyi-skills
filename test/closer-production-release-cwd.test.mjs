@@ -1,6 +1,6 @@
 // closer-production-release-cwd.test.mjs — the documented release command must name its checkout.
 //
-// The automator guardrail lets release.sh run only when `--cwd` equals the checkout the host gave this
+// The agent host's guardrail lets release.sh run only when `--cwd` equals the checkout the host gave this
 // phase: release.sh would default to the current directory, but the guardrail reads the command, not
 // the shell. The skill showed the command without `--cwd`, the agent typed it exactly, and every
 // production release was refused ("production release outside its authorized ticket or checkout").

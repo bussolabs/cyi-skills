@@ -1,4 +1,4 @@
-// CYRA-887 — triage speaks v2 so a question can carry proposed answers the approver picks with a
+// Triage speaks v2 so a question can carry proposed answers the approver picks with a
 // click. The examples are what the agent copies: they must declare v2 and show one option question.
 import {test} from 'node:test'
 import assert from 'node:assert/strict'

@@ -340,7 +340,7 @@
           "type": "string"
         },
         "security_findings": {
-          "description": "Le anomalie di sicurezza notate durante la lavorazione. OBBLIGATORIA su delivered e already-delivered (CYRA-674: trenta giorni di campo facoltativo = zero dichiarazioni su 1457 consegne): un elenco VUOTO significa «ho guardato e non ho trovato niente», che e' una risposta; il campo ASSENTE rende la consegna invalida, perche' non permette di sapere se il controllo e' avvenuto. Su blocked resta facoltativa: chi si ferma prima di lavorare non ha niente da dichiarare.",
+          "description": "Le anomalie di sicurezza notate durante la lavorazione. OBBLIGATORIA su delivered e already-delivered (da facoltativo non lo dichiarava nessuno): un elenco VUOTO significa «ho guardato e non ho trovato niente», che e' una risposta; il campo ASSENTE rende la consegna invalida, perche' non permette di sapere se il controllo e' avvenuto. Su blocked resta facoltativa: chi si ferma prima di lavorare non ha niente da dichiarare.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/security_finding"

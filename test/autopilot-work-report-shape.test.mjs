@@ -1,4 +1,4 @@
-// CYAU-245 — an agent wrote `work_report.tests[]` as `{name, status, reason}` and left out
+// An agent wrote `work_report.tests[]` as `{name, status, reason}` and left out
 // `changed_files`: the host rejected the result three times as unreadable. The instruction the
 // agent reads first must name both shapes, not only the reference file.
 import { test } from 'node:test'

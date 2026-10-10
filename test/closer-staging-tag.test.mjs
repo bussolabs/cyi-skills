@@ -1,4 +1,4 @@
-// closer-staging-tag.test.mjs — CYSK-4.
+// closer-staging-tag.test.mjs
 //
 // Two things the procedure said that were not true.
 //

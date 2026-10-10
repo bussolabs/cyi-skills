@@ -40,15 +40,15 @@ function scenario(existingReady) {
   executable(path.join(bin, 'gh'), [
     'echo "gh $*" >> "$COMMAND_LOG"',
     'case "$*" in',
-    `  "pr list"*) if [ "$EXISTING_READY" = "1" ]; then echo "https://github.com/bussolabs/repo/pull/9"; fi ;;`,
-    '  "pr create"*) echo "https://github.com/bussolabs/repo/pull/9" ;;',
+    `  "pr list"*) if [ "$EXISTING_READY" = "1" ]; then echo "https://github.com/acme/repo/pull/9"; fi ;;`,
+    '  "pr create"*) echo "https://github.com/acme/repo/pull/9" ;;',
     '  *"--json isDraft"*) echo false ;;',
-    `  *"--json url,headRefName,headRefOid,isDraft"*) echo '{"url":"https://github.com/bussolabs/repo/pull/9","headRefName":"ticket/CYAU-181","headRefOid":"${SHA}","isDraft":true}' ;;`,
+    `  *"--json url,headRefName,headRefOid,isDraft"*) echo '{"url":"https://github.com/acme/repo/pull/9","headRefName":"ticket/XYZ-181","headRefOid":"${SHA}","isDraft":true}' ;;`,
     'esac',
   ].join('\n'))
 
   const stdout = execFileSync('bash', [
-    DELIVER, '--ticket', 'CYAU-181', '--branch', 'ticket/CYAU-181', '--project', 'CYAU',
+    DELIVER, '--ticket', 'XYZ-181', '--branch', 'ticket/XYZ-181', '--project', 'XYZ',
     '--gate-passed', '--body-file', body, '--cwd', work,
   ], {
     encoding: 'utf8', cwd: work,
@@ -70,7 +70,7 @@ test('a new delivery creates a draft PR and attests branch + SHA', () => {
 
 test('an open but ready PR is returned to draft before the result', () => {
   const {result, commands} = scenario(true)
-  assert.match(commands, /gh pr ready https:\/\/github\.com\/bussolabs\/repo\/pull\/9 --undo/)
+  assert.match(commands, /gh pr ready https:\/\/github\.com\/acme\/repo\/pull\/9 --undo/)
   assert.equal(result.prCreated, false)
   assert.equal(result.draft, true)
 })

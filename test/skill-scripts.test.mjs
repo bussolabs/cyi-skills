@@ -55,7 +55,7 @@ test('no script changes the working tree with checkout/switch/reset: the sandbox
   assert.deepEqual(offenders, [], `build the commit with merge-tree/commit-tree instead of checkout in: ${offenders.join(', ')}`)
 })
 
-// CYSK-2 — a ticket's status is written by ONE place only: the server, when it registers the delivery.
+// A ticket's status is written by ONE place only: the server, when it registers the delivery.
 // While the procedure also moved it, there were two owners for the same field — and when the
 // final report was discarded the ticket already showed «Da revisionare» with nothing to
 // review. A ban on moving the status from automatic channels is about to land: a script that
@@ -88,7 +88,7 @@ test('the list of inspected scripts is not empty: a rule on zero files always pa
   )
 })
 
-// CYAU-181 — the proposal stays draft until the Automator has attested CI + cross-review on the same SHA.
+// The proposal stays draft until the agent host has attested CI + cross-review on the same SHA.
 // This static rule covers both the creation and the recovery of a PR that a previous session
 // left ready: reusing it without `--undo` would bypass the new fail-closed sequence.
 test('autopilot creates the PR as draft and returns a reused open PR to draft', () => {

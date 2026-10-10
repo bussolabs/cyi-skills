@@ -2,7 +2,7 @@
   "runtime": "claude",
   "reviewer_runtime": "claude",
   "result": {
-    "code": "CYAU-97",
+    "code": "XYZ-97",
     "category": "backend",
     "capabilities": ["backend"],
     "risk": "low",

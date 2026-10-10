@@ -1,15 +1,15 @@
-// clarification-contract.test.mjs — CYSK-33.
+// clarification-contract.test.mjs
 //
 // The clarification gate decides whether a machine can work a ticket or must wait for a
-// person. Its rules were copied by hand from the automator («IDENTICAL regexes», says the script's
+// person. Its rules were copied by hand from the agent host («IDENTICAL regexes», says the script's
 // comment) and tested on examples invented in here. A hand copy diverges silently: the
-// automator's copy discards a state the contract does not allow and retries later, this one
+// agent host's copy discards a state the contract does not allow and retries later, this one
 // took it at face value and said «workable» — i.e. it sent a machine onto a ticket that was
 // waiting for a reply.
 //
 // From here on the tests NO LONGER invent the examples: they use the official fixtures of the
-// `agent-clarification/v1` contract, vendored in `test/contracts/` (bytes identical to the canonical ones, pinned by the
-// LOCK). If the contract changes shape or states, this file turns red.
+// `agent-clarification/v1` contract, vendored in `test/contracts/` (the canonical ones scrubbed of setup references, pinned by
+// the LOCK). If the contract changes shape or states, this file turns red.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
@@ -92,7 +92,7 @@ for (const entry of VALID) {
 
   test(`${name(entry.path)}: the state read is the one the contract describes`, () => {
     assert.ok(expected, `valid fixture without a declared expected action: ${entry.path}`)
-    const result = withSystemState({data}, ['state', '--ticket', 'CYSK-33', '--project', 'CYSK'])
+    const result = withSystemState({data}, ['state', '--ticket', 'DEF-33', '--project', 'DEF'])
 
     // The expected values come from the fixture, not from this file: the contract says what is inside.
     assert.equal(result.state, data.state)
@@ -103,7 +103,7 @@ for (const entry of VALID) {
 
   test(`${name(entry.path)}: the gate decides ${expected?.action ?? '—'}`, () => {
     const result = withSystemState({data}, [
-      'decide', '--ticket', 'CYSK-33', '--project', 'CYSK', '--needs-decision', 'false',
+      'decide', '--ticket', 'DEF-33', '--project', 'DEF', '--needs-decision', 'false',
     ])
 
     assert.equal(result.decision.action, expected.action)
@@ -120,7 +120,7 @@ for (const entry of VALID) {
 for (const entry of INVALID) {
   test(`${name(entry.path)}: an answer the contract rejects is never a green light`, () => {
     const result = withSystemState({data: fixture(entry.path)}, [
-      'decide', '--ticket', 'CYSK-33', '--project', 'CYSK', '--needs-decision', 'false',
+      'decide', '--ticket', 'DEF-33', '--project', 'DEF', '--needs-decision', 'false',
     ])
 
     assert.equal(result.decision.workable, false, `${entry.path}: declared workable on an invalid answer`)
@@ -136,7 +136,7 @@ for (const entry of INVALID) {
 test('every contract state is recognized, and a state outside the contract is not', () => {
   for (const state of CONTRACT_STATES) {
     const result = withSystemState({data: {state, cycles: 0, has_reply: false, rounds: []}}, [
-      'state', '--ticket', 'CYSK-33', '--project', 'CYSK',
+      'state', '--ticket', 'DEF-33', '--project', 'DEF',
     ])
     assert.equal(result.state, state, `the state "${state}" is in the contract but the gate does not recognize it`)
     assert.equal(result.source, 'system')
@@ -144,7 +144,7 @@ test('every contract state is recognized, and a state outside the contract is no
 
   // An invented state must not become a state: it counts as «could not be read».
   const unknown = withSystemState({data: {state: 'quasi-pronto', cycles: 0, has_reply: false, rounds: []}}, [
-    'state', '--ticket', 'CYSK-33', '--project', 'CYSK',
+    'state', '--ticket', 'DEF-33', '--project', 'DEF',
   ])
   assert.equal(unknown.state, 'unreadable')
   assert.equal(unknown.source, 'unreadable')
@@ -175,7 +175,7 @@ for (const missing of READ_FIELDS) {
     delete complete[missing]
 
     const result = withSystemState({data: complete}, [
-      'decide', '--ticket', 'CYSK-33', '--project', 'CYSK', '--needs-decision', 'false',
+      'decide', '--ticket', 'DEF-33', '--project', 'DEF', '--needs-decision', 'false',
     ])
 
     assert.equal(result.status.state, 'unreadable')
@@ -189,7 +189,7 @@ test('a cycle count the contract does not allow does not become zero', () => {
   // i.e. «no round done», which is the most dangerous value to invent.
   for (const cycles of ['2', 2.5, -1, null]) {
     const result = withSystemState({data: {state: 'waiting', cycles, has_reply: false, rounds: []}}, [
-      'state', '--ticket', 'CYSK-33', '--project', 'CYSK',
+      'state', '--ticket', 'DEF-33', '--project', 'DEF',
     ])
     assert.equal(result.state, 'unreadable', `cycles ${JSON.stringify(cycles)} accepted as a valid count`)
   }
@@ -198,7 +198,7 @@ test('a cycle count the contract does not allow does not become zero', () => {
 test('a reply already received is declared with a boolean, not with something else', () => {
   for (const hasReply of ['true', 1, null]) {
     const result = withSystemState({data: {state: 'ready', cycles: 1, has_reply: hasReply, rounds: []}}, [
-      'state', '--ticket', 'CYSK-33', '--project', 'CYSK',
+      'state', '--ticket', 'DEF-33', '--project', 'DEF',
     ])
     assert.equal(result.state, 'unreadable', `has_reply ${JSON.stringify(hasReply)} accepted as a valid declaration`)
   }
@@ -206,14 +206,14 @@ test('a reply already received is declared with a boolean, not with something el
 
 // ── The marker is no longer a source ─────────────────────────────────────────────────────────────
 //
-// CYSK-36 closes step 2 of the transition described in the contract's README: the readers switch
+// This closes step 2 of the transition described in the contract's README: the readers switch
 // to the endpoint only. The marker stays written in there because the server still writes it
 // (step 1), but for this gate it is no longer a state: reading it would mean guessing, and
 // when the server stops writing it (step 3) the guess would always be the same — «no
 // question, zero rounds» — i.e. a clarification requested forever without ever calling a person.
 test('the marker documented by the contract no longer becomes a state', () => {
   const readme = readFileSync(path.join(CONTRACT, 'README.md'), 'utf8')
-  const documented = [...readme.matchAll(/<!--\s*closeyourit-autopilot:[^>]*-->/g)].map((m) => m[0])
+  const documented = [...readme.matchAll(/<!--\s*[\w-]+:\w+:v\d+\b[^>]*-->/g)].map((m) => m[0])
   assert.ok(documented.length > 0, 'the contract README no longer documents any marker: the test verifies nothing')
 
   for (const marker of documented) {
@@ -222,7 +222,7 @@ test('the marker documented by the contract no longer becomes a state', () => {
     // Missing command: the case where it used to fall back on the discussion, the last one left.
     const dir = withCyi(`echo 'command clarifications not found' >&2; exit 127`)
     try {
-      const result = run(dir, ['decide', '--ticket', 'CYSK-33', '--project', 'CYSK', '--needs-decision', 'false'],
+      const result = run(dir, ['decide', '--ticket', 'DEF-33', '--project', 'DEF', '--needs-decision', 'false'],
         JSON.stringify({data: [{id: 'c1', body}]}))
 
       assert.equal(result.status.source, 'unreadable', `the marker "${marker}" is still read as a state`)

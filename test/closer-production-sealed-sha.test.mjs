@@ -1,4 +1,4 @@
-// closer-production-sealed-sha.test.mjs — CYSK-7.
+// closer-production-sealed-sha.test.mjs
 //
 // The last step, the one that puts a version in people's hands, decided by itself two things that
 // nobody checked: which point to publish (without `--sha` it took the tip of the shared work,
@@ -79,7 +79,7 @@ function run(args) {
 }
 
 const ARGS = (s, extra = []) =>
-  ['--ticket', 'CYRA-1', '--project', 'CYRA', '--tag', 'v1.4.0', '--cwd', s.dir, ...extra]
+  ['--ticket', 'ABC-1', '--project', 'ABC', '--tag', 'v1.4.0', '--cwd', s.dir, ...extra]
 
 const remoteTags = (s) => execFileSync('git', ['-C', s.bare, 'tag'], {encoding: 'utf8'}).trim()
 const tagTarget = (s, t) =>

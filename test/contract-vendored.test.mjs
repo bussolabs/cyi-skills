@@ -1,19 +1,19 @@
-// contract-vendored.test.mjs — CYSK-33.
+// contract-vendored.test.mjs — the vendored contracts are intact and pinned.
 //
 // The skills knew the contract by hearsay: the final states were copied by hand into
 // `skill-result-contract.test.mjs` and the clarification marker rules were copied
-// from the automator. A hand copy notices nothing: the contract changes upstream and everything here stays
+// from the agent host. A hand copy notices nothing: the contract changes upstream and everything here stays
 // green, until a delivery is rejected in production with a value the server no longer
 // allows.
 //
-// From here on the contract is a VENDORED BUNDLE — the same bytes as the canonical one
-// (`closeyourit-docs/contracts/`), pinned by a `LOCK.json` — and the tests read it instead of
-// remembering it. This file is the node twin of the automator's `contract-agent-result.test.ts`:
+// From here on the contract is a VENDORED BUNDLE — the canonical one, scrubbed of setup references,
+// pinned by a `LOCK.json` — and the tests read it instead of
+// remembering it. This file is the node twin of the agent host's contract test:
 // it verifies that the copy is INTACT and PINNED, i.e. that it is worth reading.
 //
 // What CANNOT be verified from here, and why no fake always-passing check was written: that the
-// pinned commit is still the canonical one's latest. That requires reading closeyourit-docs, which
-// is private, and this repository has no credential to do so today (`test/contracts/README.md`).
+// pinned commit is still the canonical one's latest. That requires reading the canonical repository, which
+// is private, and this repository has no credential to do so (`test/contracts/README.md`).
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
@@ -60,7 +60,7 @@ for (const {contract, version, lock: lockName} of BUNDLES) {
     const lock = JSON.parse(readFileSync(path.join(root, lockName), 'utf8'))
 
     assert.equal(lock.contract, `${contract}/${version}`)
-    assert.equal(lock.repository, 'https://github.com/bussolabs/closeyourit-docs')
+    assert.equal(lock.repository, 'private CloseYourIt contracts repository')
     // An empty `commit` means «patched ahead of time, origin not pinned»: a state the
     // canonical one allows only as transitional, and it must not sneak in here.
     assert.match(
@@ -96,7 +96,7 @@ for (const {contract, version, lock: lockName} of BUNDLES) {
 
   // The check above walks the LINES: a file added and not listed would go unseen — it enters
   // the copy, not the digest, and the pin keeps claiming to be valid. It is the same guard the
-  // canonical verifier enforces and the automator's twin has (CYRA-598).
+  // canonical verifier enforces and the agent host's twin has.
   //
   // The ORDER is deliberately not verified: the canonical file is generated with a system `sort`, which
   // depends on the machine's locale — asserting it would give false reds.

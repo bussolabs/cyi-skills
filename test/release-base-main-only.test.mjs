@@ -1,4 +1,4 @@
-// release-base-main-only.test.mjs — CYSK-40.
+// release-base-main-only.test.mjs
 //
 // Both release scripts took any `--base`: the staging merge and the production tag could land on a
 // branch nobody reviews. The main line is `main` and nothing else: another name stops the script
@@ -23,12 +23,12 @@ const SCRIPTS = [
   {
     name: 'tickets-release-staging',
     file: path.join(ROOT, 'skills/tickets-release-staging/scripts/release.sh'),
-    args: ['--ticket', 'CYSK-40', '--branch', 'ticket/CYSK-40', '--project', 'CYSK', '--tag', 'v1.0.0-beta.1', '--head-sha', SHA],
+    args: ['--ticket', 'DEF-40', '--branch', 'ticket/DEF-40', '--project', 'DEF', '--tag', 'v1.0.0-beta.1', '--head-sha', SHA],
   },
   {
     name: 'tickets-release-production',
     file: path.join(ROOT, 'skills/tickets-release-production/scripts/release.sh'),
-    args: ['--ticket', 'CYSK-40', '--project', 'CYSK', '--tag', 'v1.0.0', '--sha', SHA],
+    args: ['--ticket', 'DEF-40', '--project', 'DEF', '--tag', 'v1.0.0', '--sha', SHA],
   },
 ]
 

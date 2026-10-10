@@ -1,4 +1,4 @@
-// manifest-gate-release.test.mjs — CYSK-31.
+// manifest-gate-release.test.mjs
 //
 // The stable tag is set by `closer-production/scripts/release.sh`, and before setting it it queries the
 // commit: if it carries a CHANGELOG, the version entry is mandatory. It asked nothing about the package
@@ -38,7 +38,7 @@ test.after(() => tempDirs.forEach((d) => rmSync(d, {recursive: true, force: true
 /** This bundle's real manifest, with the version the test needs. */
 const manifest = (version) => JSON.stringify({
   $schema: 'https://anthropic.com/claude-code/plugin.schema.json',
-  name: 'closeyourit-skills',
+  name: 'acme-skills',
   version,
   description: 'ticket flow skills',
   author: {name: 'Test', email: 'test@test'},
@@ -109,12 +109,12 @@ test('a manifest aligned with the tag passes, one behind does not', () => {
   assert.equal(ask('manifest_matches', repoWith(manifest('1.4.0')), '1.4.0'), true)
   assert.equal(
     ask('manifest_matches', repoWith(manifest('0.9.0')), '1.4.0'), false,
-    'this is exactly the CYSK-31 case: tag 1.4.0 on a commit still declaring 0.9.0',
+    'this is exactly the case that shipped: tag 1.4.0 on a commit still declaring 0.9.0',
   )
 })
 
 test('a manifest without a version does not pass: there is nothing to publish as the pin', () => {
-  const withoutVersion = JSON.stringify({name: 'closeyourit-skills', skills: ['./skills/tickets-triage']}, null, 2) + '\n'
+  const withoutVersion = JSON.stringify({name: 'acme-skills', skills: ['./skills/tickets-triage']}, null, 2) + '\n'
   assert.equal(ask('manifest_matches', repoWith(withoutVersion), '1.4.0'), false)
 })
 
@@ -151,7 +151,7 @@ test('the fallback reads the top-level version of a formatted manifest', () => {
 
 test('the fallback does not mistake a nested version for the package one', () => {
   const nested = JSON.stringify({
-    name: 'closeyourit-skills',
+    name: 'acme-skills',
     author: {name: 'Test', version: '9.9.9'},
     version: '1.4.0',
   }, null, 2) + '\n'
@@ -162,7 +162,7 @@ test('the fallback does not mistake a nested version for the package one', () =>
 })
 
 test('on minified JSON the fallback does not answer, instead of answering at random', () => {
-  const minified = JSON.stringify({name: 'closeyourit-skills', version: '1.4.0'})
+  const minified = JSON.stringify({name: 'acme-skills', version: '1.4.0'})
   assert.equal(
     fallback(minified), '',
     'better to stop a sound release than publish one with the wrong version: the caller treats empty as «does not match»',
@@ -174,12 +174,12 @@ test('a manifest that cannot be read does not pass as aligned', () => {
 })
 
 test('where `jq` is available, the reading is its own and handles minified JSON too', {skip: !WITH_JQ}, () => {
-  const repo = repoWith(JSON.stringify({name: 'closeyourit-skills', version: '1.4.0'}))
+  const repo = repoWith(JSON.stringify({name: 'acme-skills', version: '1.4.0'}))
   assert.equal(versionRead(PROD_LIB, repo), '1.4.0')
   assert.equal(ask('manifest_matches', repo, '1.4.0'), true)
 })
 
-// CYSK-31, the part the first round got wrong: the version number reaches only the release phases,
+// The part the first fix got wrong: the version number reaches only the release phases,
 // and the sealed commit is built by closer-staging carrying over from the worktree only the release
 // files. While that list held only the CHANGELOG, the manifest lagged behind by
 // construction and the production gate was unpassable — no phase could pass it any more.

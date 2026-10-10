@@ -1,4 +1,4 @@
-// release-version-received.test.mjs — CYRA-621.
+// release-version-received.test.mjs
 //
 // The version number used to be chosen by the session: it read the latest tag, looked at what was new and
 // decided which digit to move. Two runs of the same project started close together read the
@@ -7,7 +7,7 @@
 // in the trusted part of the instruction.
 //
 // The two halves of the contract live in different repositories: the section title is written by
-// the automator (`composeRelease` in `ticket-preflight.ts`), the instructions look for it here. A test
+// the agent host, the instructions look for it here. A test
 // cannot see the other repository, so each of the two pins the same string on its own side: if
 // one changes alone, this test turns red instead of a session looking for a section that
 // no longer exists and telling nobody.

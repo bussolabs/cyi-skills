@@ -1,4 +1,4 @@
-// text-check.test.mjs — the shape check of a ticket's long texts (CYAU-124).
+// text-check.test.mjs — the shape check of a ticket's long texts.
 //
 // The script warns and does not block: the only way to notice it stopped seeing something is
 // a test that puts a wrong text in front of it and demands the finding. The cases below are the
@@ -57,10 +57,10 @@ test('a well-written analysis passes without findings', () => {
 })
 
 test('a wall of prose without labels is rejected', () => {
-  // The real 2,217-character comment from CYAU-123, shortened: no labels,
+  // A real 2,217-character ticket comment, shortened: no labels,
   // very long sentences. It is the defect the rule was born to remove.
   const wall = [
-    'Pronto per la review. CI verde su entrambi i job (run 30989763581): verify success, write-confinement reale su Linux success sul runner hetzner-ci, e quindi la prova col kernel vero non e\' piu\' soltanto locale come era prima di questo giro di lavoro.',
+    'Pronto per la review. CI verde su entrambi i job (run 30989763581): verify success, write-confinement reale su Linux success sul runner linux-ci-1, e quindi la prova col kernel vero non e\' piu\' soltanto locale come era prima di questo giro di lavoro.',
     '',
     'Quattro giri di review hanno trovato quattro difetti reali nel recinto, tutti quanti verificati sul campo prima di correggerli uno per uno con calma e senza fretta alcuna.',
   ].join('\n')

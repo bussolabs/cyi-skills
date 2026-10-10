@@ -1,4 +1,4 @@
-// closer-staging-head-sha.test.mjs — CYSK-5.
+// closer-staging-head-sha.test.mjs
 //
 // When you approve a ticket's work you look at a precise version of the code. From there to the release
 // minutes or hours pass, and in that window the branch can move: a resumed session, a
@@ -36,11 +36,11 @@ function scenario() {
   writeFileSync(path.join(dir, 'README.md'), 'base\n')
   git('add', '-A'); git('commit', '-q', '-m', 'base')
   git('push', '-q', 'origin', 'HEAD:refs/heads/main')
-  git('checkout', '-q', '-b', 'ticket/CYRA-1')
+  git('checkout', '-q', '-b', 'ticket/ABC-1')
   writeFileSync(path.join(dir, 'lavoro.md'), 'the approved work\n')
   git('add', '-A'); git('commit', '-q', '-m', 'work')
   const approved = git('rev-parse', 'HEAD')
-  git('push', '-q', 'origin', 'ticket/CYRA-1')
+  git('push', '-q', 'origin', 'ticket/ABC-1')
   git('fetch', '-q', 'origin')
   return {dir, bare, approved, git}
 }
@@ -86,7 +86,7 @@ function run(s, bin, args) {
 }
 
 const ARGS = (s, extra = []) =>
-  ['--ticket', 'CYRA-1', '--branch', 'ticket/CYRA-1', '--project', 'CYRA', '--tag', 'v1.0.0-beta.1',
+  ['--ticket', 'ABC-1', '--branch', 'ticket/ABC-1', '--project', 'ABC', '--tag', 'v1.0.0-beta.1',
    '--cwd', s.dir, ...extra]
 
 test('without --head-sha it does not start: it would not know what was approved', () => {
@@ -148,7 +148,7 @@ test('GitHub does not answer: retry, do not declare it changed', () => {
 test('the copy on disk does not count: what GitHub sees does', () => {
   const s = scenario()
   // The disk is still on the approved commit, but on the site the tip is another one.
-  assert.equal(s.git('rev-parse', 'ticket/CYRA-1'), s.approved)
+  assert.equal(s.git('rev-parse', 'ticket/ABC-1'), s.approved)
   const r = run(s, withGh({tip: FAKE_SHA}), ARGS(s, ['--head-sha', s.approved]))
   assert.equal(r.exitCode, 3)
 })
@@ -186,7 +186,7 @@ test('the approved commit is merged, not what the branch has in addition', () =>
   assert.doesNotMatch(content, /mai-guardato\.md/, 'code nobody approved got in')
 })
 
-// CYRA-877: the evidence diffed origin/main against the merge AFTER pushing it, so the two matched and
+// The evidence diffed origin/main against the merge AFTER pushing it, so the two matched and
 // «files changed vs base» came out empty on every real release.
 test('the evidence lists the files the release carries relative to the base before the merge', () => {
   const s = scenario()

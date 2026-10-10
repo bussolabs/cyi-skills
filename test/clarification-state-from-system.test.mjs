@@ -1,4 +1,4 @@
-// clarification-state-from-system.test.mjs — CYRA-628, then CYSK-36.
+// clarification-state-from-system.test.mjs
 //
 // The SYSTEM knows the state of a clarification. Reading it from the discussion meant guessing it:
 // it was enough for the system itself to write any line — «report updated to
@@ -6,7 +6,7 @@
 // having replied. Meanwhile the store kept saying «waiting»: two parts of the same
 // product told different things about the same ticket, and the one that knew less decided.
 //
-// CYSK-36 closes the transition: the path that re-read the discussion no longer exists. It remained for
+// The transition is closed: the path that re-read the discussion no longer exists. It remained for
 // machines with the old CLI, but that is exactly where it becomes dangerous — when the server stops
 // writing the marker (step 3 of the contract README) that path would answer «no
 // question pending, zero rounds» for EVERY ticket: a clarification requested on every round, forever, without
@@ -62,7 +62,7 @@ test('the system says the state, and the discussion is not even read', () => {
     // The discussion would say the OPPOSITE: no marker, so «workable». The system
     // wins, and that is the point of the ticket.
     const stdin = JSON.stringify({data: [{id: 'c1', body: 'resoconto aggiornato alla versione 2'}]})
-    const result = run(dir, ['state', '--ticket', 'CYRA-132', '--project', 'CYRA'], stdin)
+    const result = run(dir, ['state', '--ticket', 'ABC-132', '--project', 'ABC'], stdin)
 
     assert.equal(result.state, 'waiting')
     assert.equal(result.cycles, 2)
@@ -75,7 +75,7 @@ test('the system says the state, and the discussion is not even read', () => {
 test('while waiting the gate says to wait, not to proceed', () => {
   const dir = withCyi(`echo '{"data":{"state":"waiting","cycles":1,"has_reply":false,"rounds":[]}}'`)
   try {
-    const result = run(dir, ['decide', '--ticket', 'CYRA-132', '--project', 'CYRA', '--needs-decision', 'false'])
+    const result = run(dir, ['decide', '--ticket', 'ABC-132', '--project', 'ABC', '--needs-decision', 'false'])
 
     assert.equal(result.decision.action, 'wait')
     assert.equal(result.decision.workable, false)
@@ -89,7 +89,7 @@ test('while waiting the gate says to wait, not to proceed', () => {
 test('if the state cannot be read it waits, it never proceeds', () => {
   const dir = withCyi(`echo 'network error' >&2; exit 1`)
   try {
-    const result = run(dir, ['decide', '--ticket', 'CYRA-132', '--project', 'CYRA', '--needs-decision', 'false'])
+    const result = run(dir, ['decide', '--ticket', 'ABC-132', '--project', 'ABC', '--needs-decision', 'false'])
 
     assert.equal(result.status.state, 'unreadable')
     assert.equal(result.decision.action, 'wait')
@@ -100,7 +100,7 @@ test('if the state cannot be read it waits, it never proceeds', () => {
   }
 })
 
-// CYSK-36 — the missing command was the last case where the discussion was read again. A
+// The missing command was the last case where the discussion was read again. A
 // machine with the old CLI is not a machine that knows the state: it is a machine that does not. Now
 // it says so, and the gate makes it wait — never proceed, which would send it to work a ticket on hold.
 test('with the command missing there is no fallback on the discussion: the state stays unreadable', () => {
@@ -110,7 +110,7 @@ test('with the command missing there is no fallback on the discussion: the state
     const stdin = JSON.stringify({
       data: [{id: 'c1', body: '<!-- closeyourit-autopilot:waiting:v1 cycle=1 --> Quale ambiente?'}],
     })
-    const result = run(dir, ['state', '--ticket', 'CYRA-132', '--project', 'CYRA'], stdin)
+    const result = run(dir, ['state', '--ticket', 'ABC-132', '--project', 'ABC'], stdin)
 
     assert.equal(result.state, 'unreadable')
     assert.equal(result.source, 'unreadable')
@@ -123,7 +123,7 @@ test('with the command missing there is no fallback on the discussion: the state
 test('with the command missing the gate makes it wait, not proceed', () => {
   const dir = withCyi(`echo 'command clarifications not found' >&2; exit 127`)
   try {
-    const result = run(dir, ['decide', '--ticket', 'CYRA-132', '--project', 'CYRA', '--needs-decision', 'false'])
+    const result = run(dir, ['decide', '--ticket', 'ABC-132', '--project', 'ABC', '--needs-decision', 'false'])
 
     assert.equal(result.status.state, 'unreadable')
     assert.equal(result.decision.action, 'wait')
@@ -169,7 +169,7 @@ test('the discussion does not change the state even when it carries the marker',
     const stdin = JSON.stringify({
       data: [{id: 'c1', body: '<!-- closeyourit-autopilot:escalated:v1 cycle=2 --> serve il team'}],
     })
-    const result = run(dir, ['decide', '--ticket', 'CYRA-132', '--project', 'CYRA', '--needs-decision', 'false'], stdin)
+    const result = run(dir, ['decide', '--ticket', 'ABC-132', '--project', 'ABC', '--needs-decision', 'false'], stdin)
 
     assert.equal(result.status.state, 'ready')
     assert.equal(result.status.source, 'system')

@@ -1,5 +1,5 @@
 {
-  "contract": "closeyourit-agent-clarification",
+  "contract": "agent-clarification",
   "version": 1,
   "schema": "schema.json",
   "fixtures": [

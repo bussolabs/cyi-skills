@@ -1,4 +1,4 @@
-// dead-code-inventory.test.mjs — CYSK-28.
+// dead-code-inventory.test.mjs
 //
 // The properties that hold up the unused-code map. The most important is the second: a
 // method referenced only from an .erb is NOT a candidate — it is what keeps the whole helper

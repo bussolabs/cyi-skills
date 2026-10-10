@@ -1,5 +1,5 @@
 {
-  "code": "CYRA-225",
+  "code": "ABC-225",
   "state": "blocked",
   "gate": { "passed": null, "note": "no quality-gate.yml found; checks could not be executed" },
   "review": { "verdict": "unavailable" },

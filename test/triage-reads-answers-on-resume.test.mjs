@@ -1,4 +1,4 @@
-// CYAU-239 — after a clarification reply the gate says `resume`, but the triage skill never read
+// After a clarification reply the gate says `resume`, but the triage skill never read
 // the answers: it re-read the ticket, still found the open choice and asked the same question
 // again, then escalated "without a useful reply" although every question had an answer.
 import { test } from 'node:test'

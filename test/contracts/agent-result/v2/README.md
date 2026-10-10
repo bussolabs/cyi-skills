@@ -17,7 +17,7 @@ Le differenze principali sono:
   accettato per i planner che non la scrivono. Il server può solo alzare `risk_level`;
 - il triage può consegnare ogni domanda come testo oppure come oggetto `{ body, options }`, con 2-4
   `options` (`label`, `recommended`) e al massimo una consigliata: chi risponde sceglie con un clic.
-  Solo la consigliata può portare `reason`, una riga (≤160) sul perché (CYRA-1033). Gli automator che
+  Solo la consigliata può portare `reason`, una riga (≤160) sul perché. Gli host dell'agente che
   non conoscono la quarta opzione non ricevono lo smistamento: lo decide il server (`MIN_TRIAGE_VERSION`);
 - l'autopilot produce `work_report`, che separa file, test, rischi, scostamenti e prova di ogni
   criterio;
@@ -27,7 +27,7 @@ Le differenze principali sono:
   `already-delivered`, che e' dell'autopilot e dice che una sessione precedente aveva gia' aperto la
   proposta;
 - la cross-review conserva i singoli `findings`, oltre alla sintesi e alle attestazioni del diff.
-- `reviewer_runtime` è il motore che ha riletto, per nome (CYAU-226): può essere lo stesso di `runtime`, in una sessione nuova. `opencode` rilegge soltanto (CYAU-228) e non è mai un `runtime`.
+- `reviewer_runtime` è il motore che ha riletto, per nome: può essere lo stesso di `runtime`, in una sessione nuova. `opencode` rilegge soltanto e non è mai un `runtime`.
 
 I dati dichiarati dall'agente restano `reported`. Le impronte `observed`, i controlli GitHub e le
 attestazioni della review sono `attested`: l'interfaccia non li presenta come equivalenti.
@@ -35,7 +35,7 @@ attestazioni della review sono `attested`: l'interfaccia non li presenta come eq
 ## Compatibilità
 
 - producer aggiornati: planner e autopilot emettono v2;
-- consumer: server e automator accettano v1 e v2;
+- consumer: server e host dell'agente accettano v1 e v2;
 - record storici: continuano a essere resi dal formato v1;
 - rollback: si può ripristinare un producer v1 senza migrare o riscrivere i record esistenti.
 

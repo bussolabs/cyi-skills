@@ -1,4 +1,4 @@
-// deliver-remote-origin.test.mjs — CYSK-40.
+// deliver-remote-origin.test.mjs
 //
 // `deliver.sh` accepted any `--remote`: a ticket written for the purpose could make the agent push the
 // private branch to a server that is not ours. Nothing ever passed that flag, so it is gone: the push
@@ -32,7 +32,7 @@ function deliverWith(extraArgs) {
   executable(path.join(bin, 'git'), 'echo "git $*" >> "$COMMAND_LOG"')
 
   const run = spawnSync('bash', [
-    DELIVER, '--ticket', 'CYSK-40', '--branch', 'ticket/CYSK-40', '--project', 'CYSK',
+    DELIVER, '--ticket', 'DEF-40', '--branch', 'ticket/DEF-40', '--project', 'DEF',
     '--gate-passed', '--body-file', body, '--cwd', work, ...extraArgs,
   ], {encoding: 'utf8', cwd: work, env: {...process.env, PATH: `${bin}:${process.env.PATH}`, COMMAND_LOG: log}})
   const commands = existsSync(log) ? readFileSync(log, 'utf8') : ''

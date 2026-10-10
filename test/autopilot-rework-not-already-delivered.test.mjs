@@ -1,4 +1,4 @@
-// CYAU-236 — after a review rejected the delivery, the retry found its own open PR and declared the work
+// After a review rejected the delivery, the retry found its own open PR and declared the work
 // already delivered, fixing nothing. The host now sends the findings under a fixed heading; the skill must
 // tie that heading to "never already-delivered", or the findings arrive and are ignored.
 import { test } from 'node:test'

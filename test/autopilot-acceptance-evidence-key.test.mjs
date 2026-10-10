@@ -1,4 +1,4 @@
-// CYAU-233 — the plan names its criteria `"id": "DOD-1"`, the delivery names them `criterion_id`.
+// The plan names its criteria `"id": "DOD-1"`, the delivery names them `criterion_id`.
 // An agent that only read the plan copied `id` three times in a row and the host rejected every
 // delivery as unreadable. The instruction the agent reads first must name the key.
 import { test } from 'node:test'
