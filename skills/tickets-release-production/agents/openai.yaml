@@ -1,0 +1,5 @@
+interface:
+  display_name: "Tickets Release Production"
+  short_description: "Cut the production release after staging"
+policy:
+  allow_implicit_invocation: false

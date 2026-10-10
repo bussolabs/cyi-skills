@@ -1,0 +1,5 @@
+interface:
+  display_name: "Tickets Plan"
+  short_description: "Plan one triaged ticket in the automated flow"
+policy:
+  allow_implicit_invocation: false

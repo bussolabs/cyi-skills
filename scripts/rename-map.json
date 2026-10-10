@@ -21,6 +21,8 @@
   "closeyourit-skills:closer-staging": "cyi:tickets-release-staging",
   "closeyourit-skills:closer-production": "cyi:tickets-release-production",
   "closeyourit-analysis:dead-code": "cyi:code-deadcode-find",
+  "closeyourit-autopilot:waiting": "closeyourit-autopilot:waiting",
+  "closeyourit-autopilot:escalated": "closeyourit-autopilot:escalated",
   "closeyourit-autopilot/scripts/": "tickets-autopilot/scripts/",
   "/tmp/closeyourit-autopilot": "/tmp/cyi-tickets-autopilot",
   "closeyourit-seo-auditor/1.0": "cyi-seo-auditor/1.0",

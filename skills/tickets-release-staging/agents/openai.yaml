@@ -1,0 +1,5 @@
+interface:
+  display_name: "Tickets Release Staging"
+  short_description: "Merge the approved PR and cut the staging release"
+policy:
+  allow_implicit_invocation: false
