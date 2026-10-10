@@ -97,7 +97,7 @@ EOF
 chmod +x "$TMP/bin/"*
 
 # The machine running the tests may export its own settings: none of them may leak in.
-unset AUTOPILOT_CLAUDE AUTOPILOT_BASE_BRANCH CLOSEYOURIT_LANG AUTOPILOT_ST_OPEN AUTOPILOT_ST_IN_PROGRESS AUTOPILOT_ST_IN_REVIEW
+unset AUTOPILOT_CLAUDE AUTOPILOT_BASE_BRANCH AUTOPILOT_WORKTREES_ROOT CLOSEYOURIT_LANG AUTOPILOT_ST_OPEN AUTOPILOT_ST_IN_PROGRESS AUTOPILOT_ST_IN_REVIEW
 
 REPO="$TMP/apps/demo/demo-app"
 mkdir -p "$(dirname "$REPO")"
@@ -131,10 +131,12 @@ grep -q 'TICKET-START ABC-2' "$LOG" && fail 'halt' 'ha toccato il ticket success
 grep -q 'TICKET-INTERRUPTED ABC-1' "$LOG" || fail 'halt' 'il ticket interrotto non e segnalato'
 grep -q 'TICKET-NOCHANGE ABC-1' "$LOG" && fail 'halt' 'ha speso un tentativo sterile sul ticket interrotto'
 grep -q "sterile" "$COMMENTI" 2>/dev/null && fail 'halt' 'ha segnato un tentativo su un ticket interrotto dal credito'
-EXPECTED_WORKTREE="$(cd "$TMP/apps/demo" && pwd -P)/demo-worktrees/demo-app/ABC-1"
+# The repo sits under an `apps/` folder on purpose: no folder name changes the layout, the default
+# is always `<repo>.worktrees/<CODE>` next to the repo.
+EXPECTED_WORKTREE="$(cd "$REPO" && pwd -P).worktrees/ABC-1"
 grep -qx "$EXPECTED_WORKTREE" "$CLAUDE_CWD_LOG" \
   || fail 'layout' "worktree creato fuori dal contenitore canonico: $(cat "$CLAUDE_CWD_LOG")"
-[ -d "$TMP/apps/demo/demo-worktrees/demo-app/ABC-1" ] && fail 'halt' 'worktree non rimosso'
+[ -d "$REPO.worktrees/ABC-1" ] && fail 'halt' 'worktree non rimosso'
 
 # --- 2. Fallimento vero: il tentativo si segna sul ticket e la coda prosegue ---------------------
 rm -rf "$TMP/work"; rm -f "$CYI_STATE".*
@@ -273,6 +275,16 @@ printf '## CloseYourIt\n\nTicket language: it\n' >"$REPO/AGENTS.md"
 AUTOPILOT_CLAUDE="$TMP/bin/claude-sterile" bash "$DRIVER" "$REPO" ABC ABC-1 >/dev/null 2>&1
 grep -q 'Ci ho provato' "$CYI_STATE.calls" 2>/dev/null || fail 'language' "sterile comment ignores the project language: $(cat "$CYI_STATE.calls" 2>/dev/null)"
 rm -f "$REPO/AGENTS.md"
+
+# --- 9. AUTOPILOT_WORKTREES_ROOT moves the worktrees under the given folder ------------------------
+rm -rf "$TMP/work"; rm -f "$CYI_STATE".* "$CLAUDE_CWD_LOG"
+mkdir -p "$TMP/wt-root"
+WT_ROOT="$(cd "$TMP/wt-root" && pwd -P)"
+AUTOPILOT_WORKTREES_ROOT="$WT_ROOT" AUTOPILOT_CLAUDE="$TMP/bin/claude-limite" \
+  bash "$DRIVER" "$REPO" ABC ABC-1 >/dev/null 2>&1
+EXPECTED_WORKTREE="$WT_ROOT/ABC-1"
+grep -qx "$EXPECTED_WORKTREE" "$CLAUDE_CWD_LOG" \
+  || fail 'worktrees-root' "worktree not under AUTOPILOT_WORKTREES_ROOT: $(cat "$CLAUDE_CWD_LOG" 2>/dev/null)"
 
 [ "$FAILED" -eq 0 ] || exit 1
 printf 'OK: driver-halt\n'

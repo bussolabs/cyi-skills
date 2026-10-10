@@ -21,9 +21,8 @@ Prima di eseguire:
 - le regole di test del progetto
 
 Worktree: uno per ticket, fuori dal checkout principale, mai annidati; il driver li crea in
-`<repo>.worktrees/<CODE>` (se la cartella che contiene il repo sta sotto `apps/`, in
-`<cartella>-worktrees/<repo>/<CODE>` accanto al repo) sul
-branch `ticket/<CODE>`. Se il repository prescrive un'altra posizione, va detto prima di partire.
+`<repo>.worktrees/<CODE>` sul branch `ticket/<CODE>`. Se il repository prescrive un'altra posizione,
+la si passa con `AUTOPILOT_WORKTREES_ROOT` prima di partire (`references/configurazione.md`).
 
 Gli altri riferimenti si leggono solo quando servono: `references/configurazione.md` prima del
 passo 5 o se l'utente cambia un default; `references/esiti.md` quando l'heartbeat riporta un evento

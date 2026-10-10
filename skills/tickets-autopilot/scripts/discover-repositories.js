@@ -29,7 +29,7 @@ function mappingPayload() {
   return result.stdout;
 }
 
-// The worktree containers the driver creates (`<repo>.worktrees/`, `<project>-worktrees/`).
+// Worktree containers: `<repo>.worktrees/` is the driver default; `*-worktrees/` covers other layouts.
 const isWorktreeContainer = (name) => name.endsWith(".worktrees") || name.endsWith("-worktrees");
 
 // A linked worktree has a `.git` FILE pointing to `<repo>/.git/worktrees/<name>`: it is the same

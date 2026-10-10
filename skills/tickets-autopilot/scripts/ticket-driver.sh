@@ -32,13 +32,9 @@ REPO="$(cd "$1" 2>/dev/null && pwd -P)" || {
 KEY="$2"; shift 2
 CODES=("$@")
 
-REPO_PARENT="$(dirname "$REPO")"
-REPO_NAME="$(basename "$REPO")"
-PROJECT_NAME="$(basename "$REPO_PARENT")"
-case "$REPO_PARENT" in
-  */apps/*) WORKTREE_ROOT="$REPO_PARENT/${PROJECT_NAME}-worktrees/$REPO_NAME" ;;
-  *)        WORKTREE_ROOT="${REPO}.worktrees" ;;
-esac
+# One worktree per ticket under WORKTREE_ROOT/<CODE>: next to the repo by default, or wherever
+# AUTOPILOT_WORKTREES_ROOT points when the repository prescribes another place.
+WORKTREE_ROOT="${AUTOPILOT_WORKTREES_ROOT:-${REPO}.worktrees}"
 mkdir -p "$WORKTREE_ROOT"
 
 WORKDIR="${AUTOPILOT_WORKDIR:-/tmp/cyi-tickets-autopilot}"

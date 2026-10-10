@@ -39,6 +39,9 @@ cambiare un default.
   con `AUTOPILOT_ST_*` (da esportare prima di lanciare il driver).
 - `AUTOPILOT_WORKDIR="${SCRATCH:-/tmp}/cyi-tickets-autopilot"`.
 - `AUTOPILOT_TEMPLATE` su `scripts/prompt-template.txt`.
+- Worktree: `AUTOPILOT_WORKTREES_ROOT` se impostata (un worktree per ticket in
+  `$AUTOPILOT_WORKTREES_ROOT/<CODE>`), altrimenti `<repo>.worktrees/<CODE>` accanto al repository.
+  Serve quando le convenzioni del repository prescrivono un'altra posizione.
 - Gli stati servono al prompt e a disfare uno stato che il worker ha messo su un lavoro che non è
   esistito. Se `ST_OPEN`, `ST_IN_PROGRESS` e `ST_IN_REVIEW` non sono esportati, il driver chiama da
   solo `resolve_status_ids` (codici standard, o `AUTOPILOT_ST_*`).
