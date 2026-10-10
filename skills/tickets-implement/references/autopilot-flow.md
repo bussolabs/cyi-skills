@@ -31,9 +31,7 @@ inside the isolated worktree `ticket/<CODE>` the CloseYourIt agent host prepared
    ```bash
    node SKILL-DIR/scripts/gate.mjs run --stage unit --required true --timeout 900 --command-file WORKTREE/.closeyourit/session/gate-command.txt
    ```
-   The check runs the project's own command (the one `.closeyourit/quality-gate.yml` names; otherwise
-   the `Test command:` line of the `## CloseYourIt` section of `AGENTS.md`/`CLAUDE.md`, then the
-   repository's manifest). Hosts whose toolchains need a wrapper set `CLOSEYOURIT_GATE_RUNNER`; the gate
+   The check runs the command each entry under `checks` names. Hosts whose toolchains need a wrapper set `CLOSEYOURIT_GATE_RUNNER`; the gate
    applies it by itself, so do not pass `--runner`. When the gate exits 2 saying the runner cannot run
    in the sandbox, the check did not run: that is a gate you could not execute (step 4), not a red one.
    Then write the collected records as a JSON array into a file and compute the verdict:
@@ -179,10 +177,22 @@ Emit one JSON object with the outcome and the delivery result (or the blocking r
 `risks[]` and `deviations[]` are lists of **objects**, never plain strings: a risk is
 `{id: "R-1", title, impact, mitigation}`, a deviation is `{title, reason, impact}`. One string in
 there and the host rejects the whole delivery. `tests[].status` is `passed`, `failed` or `not_run`; `acceptance_evidence[].status` is `verified`,
-`partial` or `missing`; `source` is `reported` or `attested`. A criterion that only a later phase can
+`partial` or `missing`; `source` is `reported` or `attested` (in doubt, `reported`). A criterion that only a later phase can
 prove is `missing` here — not `pending`, which the contract does not know. `failure.category` on a
 `blocked` is one of `authentication`, `authorization`, `configuration`, `security`, `dependency`,
 `network`, `quality_gate`, `merge_conflict`, `invalid_plan`, `tooling`, `unknown`: no other word.
+How to pick it: plan already done on main by another ticket → `invalid_plan` (see «When main already
+has it»); a CI check red for a reason unrelated to your change → `quality_gate`; a missing git
+identity or a tool that will not run → `tooling`; anything else → `unknown`. Always with `summary`,
+`retryable` — true only if the same run may pass next time without a person — and `human_action`;
+`technical_detail` is optional.
+
+`tests[]` entries are `{"command", "status", "summary"}`: the command you ran (or would run), never a
+`name` or `reason` key — the reason for `not_run` goes in `summary`. Never add a key the model above
+does not have, anywhere in the result.
+
+`delivery` is copied from the JSON `deliver.sh` printed, never typed by hand. On `already-delivered`
+run `deliver.sh` again: it reuses the open PR and prints the same block.
 
 `security_findings` is always declared, even empty. The **empty list** means «I looked and found
 nothing»; the field **left out** means «I did not look». They are not the same answer, and until the

@@ -75,6 +75,7 @@ DISPATCH>>>
    EXECUTED here (no database, no network, a runner that cannot run), a review asking for evidence you
    cannot produce, a CI change you cannot make (never edit `.github/workflows/`). **Certifying is not
    your job**: CI runs the real suite. Deliver with `not_run` tests and `gate.passed: null` naming why.
+   Changed dependencies in a pnpm project? `pnpm` is refused: run `scripts/lockfile.sh --cwd WORKTREE`.
 
    **Fatto quando:** the work passes the gate, or you can name the impediment, or what could not run.
 
@@ -97,23 +98,22 @@ DISPATCH>>>
 
 7. **Emit the result as the last thing you say**: one fenced `json` block, exactly one v2 object
    (`state: "delivered"`, `"blocked"` or `"already-delivered"`), nothing after it. **Prose in place
-   of the result means the work is never delivered.** Every enum is the complete list; a value or key
-   outside the contract is discarded by the CloseYourIt agent host, as if you had answered in prose:
+   of the result means the work is never delivered.** Each enum is complete; anything outside the
+   contract is discarded. **Read «Output (structured)» in `references/autopilot-flow.md` first**: how
+   to pick `failure.category` and `retryable`, where `delivery` comes from, what `tests[]` never carries.
    - `failure.category` (only on `blocked`): `authentication`, `authorization`, `configuration`,
      `security`, `dependency`, `network`, `quality_gate`, `merge_conflict`, `invalid_plan`,
      `tooling`, `unknown` (plan already on main → `invalid_plan`), with `summary`, `retryable`, `human_action`.
    - `work_report.changed_files[]`: required, one object per touched file — `{"path", "summary"}`.
-   - `work_report.tests[]`: objects `{"command", "status", "summary"}` — the reason for `not_run` goes in `summary`.
+   - `work_report.tests[]`: objects `{"command", "status", "summary"}` — never `name` or `reason`.
    - `work_report.tests[].status`: `passed`, `failed`, `not_run` — never `skipped`, `pending`, `n/a`.
    - `work_report.risks[]`: objects, never plain strings — `{"id": "R-1", "title", "impact", "mitigation"}`. No risk → `[]`.
    - `work_report.deviations[]`: objects, never plain strings — `{"title", "reason", "impact"}`. No deviation → `[]`.
-   - `work_report.acceptance_evidence[].criterion_id`: the plan's `DOD-N`, under `criterion_id`, never `id`.
-     `status`: `verified`, `partial`, `missing` (a later phase proves it → `missing`). `source`:
-     `reported` or `attested` (a script printed it); in doubt, `reported`.
-   - `delivery` (top level, on `delivered` and `already-delivered`): required, copied from what
-     `deliver.sh` printed: `"delivery": {"prUrl": "https://github.com/…/pull/9", "cyiStatus": "in_review", "autoMerged": false}`.
-   - `decision_card` (top level, same states): `headline`, labelled `points`, `risk_level`, `risk` —
-     rules in `references/autopilot-flow.md`.
+   - `work_report.acceptance_evidence[].criterion_id`: the plan's `DOD-N`, never `id`. `status`: `verified`,
+     `partial`, `missing` (a later phase proves it). `source`: `reported` or `attested` (a script printed it).
+   - `delivery` (top level, on `delivered` and `already-delivered`): required, copied from
+     `deliver.sh` (run again on `already-delivered`): `"delivery": {"prUrl": "https://github.com/…/pull/9", "cyiStatus": "in_review", "autoMerged": false}`.
+   - `decision_card` (top level, same states): `headline`, labelled `points`, `risk_level`, `risk`.
    - `security_findings`: **always declared**. Anomalies noticed while working, one entry each with a
      `title`; found nothing → `"security_findings": []`. The empty list is not the same as leaving it out.
    - Never at the top level: `ticket`, `branch`, `pr_url`, `pr_draft`, `dod_mapping`, `commit`.
