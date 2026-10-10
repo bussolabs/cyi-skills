@@ -1,6 +1,6 @@
 // autopilot-sync-main.test.mjs — sync-main.sh brings origin/main INTO the ticket branch, never the other way.
 //
-// LAB-154: the branch fell 6 releases behind main; the retry, forbidden to merge, copied main's files and
+// A branch once fell 6 releases behind main; the retry, forbidden to merge, copied main's files and
 // CHANGELOG section by hand, and staging refused to fold it. A real merge keeps Git's ancestry, so the
 // release sees what main already has. On conflict nothing is resolved here: the merge is aborted.
 import test from 'node:test'
@@ -55,7 +55,7 @@ function sync(cwd) {
 }
 
 test('merges origin/main into a ticket branch that fell behind', () => {
-  const {work, git, advanceMain, commitTicket} = setup('ticket/LAB-154')
+  const {work, git, advanceMain, commitTicket} = setup('ticket/ABC-154')
   commitTicket('b.txt', 'ticket work\n')
   advanceMain('c.txt', 'released meanwhile\n')
   const result = sync(work)
@@ -64,11 +64,11 @@ test('merges origin/main into a ticket branch that fell behind', () => {
   assert.equal(readFileSync(path.join(work, 'c.txt'), 'utf8'), 'released meanwhile\n')
   // The ancestry is real: origin/main is now inside the ticket branch.
   git('merge-base', '--is-ancestor', 'origin/main', 'HEAD')
-  assert.equal(git('rev-parse', '--abbrev-ref', 'HEAD').trim(), 'ticket/LAB-154')
+  assert.equal(git('rev-parse', '--abbrev-ref', 'HEAD').trim(), 'ticket/ABC-154')
 })
 
 test('does nothing when the branch already contains origin/main', () => {
-  const {work, git, commitTicket} = setup('ticket/LAB-155')
+  const {work, git, commitTicket} = setup('ticket/ABC-155')
   commitTicket('b.txt', 'ticket work\n')
   const before = git('rev-parse', 'HEAD').trim()
   const result = sync(work)
@@ -78,7 +78,7 @@ test('does nothing when the branch already contains origin/main', () => {
 })
 
 test('aborts on conflict, leaves the branch untouched and exits 3 naming the files', () => {
-  const {work, git, advanceMain, commitTicket} = setup('ticket/LAB-156')
+  const {work, git, advanceMain, commitTicket} = setup('ticket/ABC-156')
   commitTicket('a.txt', 'ticket version\n')
   advanceMain('a.txt', 'main version\n')
   const before = git('rev-parse', 'HEAD').trim()
@@ -96,7 +96,7 @@ test('refuses a branch that is not ticket/<code>', () => {
 })
 
 test('refuses uncommitted changes, so no local work is mixed into the merge', () => {
-  const {work, commitTicket} = setup('ticket/LAB-157')
+  const {work, commitTicket} = setup('ticket/ABC-157')
   commitTicket('b.txt', 'ticket work\n')
   writeFileSync(path.join(work, 'b.txt'), 'not committed\n')
   const result = sync(work)
@@ -110,7 +110,7 @@ test('refuses uncommitted changes, so no local work is mixed into the merge', ()
 const CHANGELOG = (top) => `# Changelog\n\n## [Unreleased]\n\n${top}## [0.7.4] - 2026-09-27\n\n- old entry\n`
 
 test('a CHANGELOG where both sides only added at the top merges, unreleased entry first', () => {
-  const {work, git, advanceMain, commitTicket} = setup('ticket/NEGO-41')
+  const {work, git, advanceMain, commitTicket} = setup('ticket/XYZ-41')
   advanceMain('CHANGELOG.md', CHANGELOG(''))
   git('fetch', '--quiet', 'origin', 'main'); git('merge', '--quiet', 'origin/main')
   commitTicket('CHANGELOG.md', CHANGELOG('### Security\n\n- ticket entry\n\n'))
@@ -127,7 +127,7 @@ test('a CHANGELOG where both sides only added at the top merges, unreleased entr
 })
 
 test('a CHANGELOG line rewritten on both sides still aborts', () => {
-  const {work, git, advanceMain, commitTicket} = setup('ticket/NEGO-42')
+  const {work, git, advanceMain, commitTicket} = setup('ticket/XYZ-42')
   advanceMain('CHANGELOG.md', CHANGELOG('- shared\n\n'))
   git('fetch', '--quiet', 'origin', 'main'); git('merge', '--quiet', 'origin/main')
   commitTicket('CHANGELOG.md', CHANGELOG('- shared, ticket wording\n\n'))

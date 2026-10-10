@@ -2,8 +2,8 @@
 //
 // A ticket's worktree is not the truth about CHANGELOG.md: it is born when the ticket is born and never
 // moves again, while the base branch moves on. As long as `fold_release_files` took the worktree file
-// and wrote it over the base, every line written there in the meantime disappeared — on 2026-09-02 release
-// v0.140.0-beta.1 deleted the 0.139.0 section from the base branch, nine already published entries.
+// and wrote it over the base, every line written there in the meantime disappeared — one beta release
+// deleted the previous version section from the base branch, nine already published entries.
 //
 // Here that case is reproduced on a real repository: no stubs, because what must be tested is precisely
 // how the script treats the object database.
@@ -117,7 +117,7 @@ test('the section published on the base branch survives the release', () => {
   assert.match(output, /voce scritta dal ticket/u, 'the ticket entry did not reach the release')
 })
 
-test('the 2026-09-02 case: both write at the top, the release stops instead of deleting', () => {
+test('the case where both write at the top: the release stops instead of deleting', () => {
   // It is the real story: the ticket moves its entries under the new version, at the top of the file, and in the
   // meantime the base branch published its own there. The two writes overlap and nobody can
   // guess the right order — but stopping is the only outcome that does not lose the nine published entries.
@@ -133,7 +133,7 @@ test('the 2026-09-02 case: both write at the top, the release stops instead of d
   assert.match(result.stderr, /Unisci .* nel ramo del ticket/u, 'the reason does not say how to get out of it')
 })
 
-test('LAB-172: both only add a new version section at the top, the release keeps both, newest first', () => {
+test('both only add a new version section at the top, the release keeps both, newest first', () => {
   // Two tickets released minutes apart: main published 0.141.0 at the top while this release folded
   // 0.142.0 into the same spot. Nothing was removed on either side, so keeping both loses nothing;
   // the only question is the order, and the version numbers answer it.
@@ -165,7 +165,7 @@ const GIT_243_UNION = `git() {
   command git "$@"
 }`
 
-test('LAB-194: the union of git 2.43 drops the blank line between the two new sections, the release still keeps both', () => {
+test('the union of git 2.43 drops the blank line between the two new sections, the release still keeps both', () => {
   const repo = repoWithAdvancedBase({
     ancestor: `# Changelog\n\n## [Unreleased]\n\n${HISTORY}`,
     base: `# Changelog\n\n## [Unreleased]\n\n## [0.141.0] - 2026-10-07\n\n- released by the other ticket\n\n${HISTORY}`,

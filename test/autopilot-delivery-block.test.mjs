@@ -1,4 +1,4 @@
-// LAB-178 lab run — the agent declared `delivered` (and later `already-delivered`) without the
+// In a test run the agent declared `delivered` (and later `already-delivered`) without the
 // `delivery` block. The host requires it on both outcomes and rejected each result as unreadable,
 // so the ticket looped every two minutes. The key list the agent reads must name the block and
 // say where its values come from.

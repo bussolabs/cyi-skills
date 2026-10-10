@@ -3,7 +3,7 @@
 #
 # The guardrails refuse `git fetch` and `git merge` to the model. Without this script a branch that fell
 # behind main can only be "synced" by copying main's files by hand, and that loses Git's ancestry: the
-# release then sees the same CHANGELOG lines written twice and stops (LAB-154). Merging only ever goes
+# release then sees the same CHANGELOG lines written twice and stops. Merging only ever goes
 # INTO the ticket branch; conflicts are never resolved here — the merge is aborted and reported.
 #
 # Prints one JSON object on stdout.

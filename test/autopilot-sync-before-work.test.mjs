@@ -1,4 +1,4 @@
-// LAB-154 — the retry copied main's files by hand because the skill said "never merge" and gave no way to
+// A retry once copied main's files by hand because the skill said "never merge" and gave no way to
 // bring main in. The skill must name sync-main.sh before implementing and forbid the hand copy.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'

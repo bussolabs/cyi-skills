@@ -1,6 +1,6 @@
 // skill-enums-listed.test.mjs — the values the contract allows are written in the prompt.
 //
-// On 2026-09-02 the model invented `failure.category: "unrelated_pre_existing_failure"` and
+// A model once invented `failure.category: "unrelated_pre_existing_failure"` and
 // `acceptance_evidence.status: "pending"`, and once a JSON with keys no version of the
 // contract ever had (`ticket`, `branch`, `pr_url`, `dod_mapping`). The host discarded them all and
 // the server learned nothing. The reason was simple: the instructions showed ONE example value
