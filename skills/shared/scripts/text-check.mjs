@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// text-check.mjs — shape check of a ticket's long texts (CYAU-124).
+// text-check.mjs — shape check of a ticket's long texts.
 //
 // It warns, it does NOT block: same philosophy as the character counter in the web form. The authority on
 // limits stays the server-side validation (LengthBudget), identical for web, CLI and API — here the
@@ -9,7 +9,7 @@
 //
 // The labels are LITERAL Italian strings, not translatable: they appear in the ticket, Italian
 // people read them and Ticketing::AdviceLines parses them server-side. Changing them here without
-// changing them in commons/knowledge-base/global/closeyourit-writing.md and in ../writing.md breaks the contract.
+// changing them in ../writing.md (and the other way round) breaks the contract.
 //
 // Usage:
 //   text-check.mjs --file <path> --shape <analysis|report>

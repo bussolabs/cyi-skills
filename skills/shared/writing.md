@@ -3,9 +3,9 @@
 How to write **inside** a CloseYourIt ticket: technical analysis, work report, comments. This is
 about **form**; which content belongs in which field is the ticket's own business.
 
-> **Source of truth:** `commons/knowledge-base/global/closeyourit-writing.md`. This file is a copy, because
-> these skills run headless on machines that do not have the knowledge base. **Change one, change
-> the other** — a silent divergence here is worse than no rule at all.
+> **Source of truth:** this file. The skills run headless on machines that have no other copy of the
+> rules, so they live here. **Change the labels here, change them in
+> `scripts/text-check.mjs`** — a silent divergence is worse than no rule at all.
 
 The rule behind every rule below: **whoever opens the ticket must understand in ten seconds what
 happened, what they need to know, and what can break — without reading everything.** Dense text is
@@ -62,7 +62,7 @@ ticket page each line gets a link that opens a new pre-filled ticket, connected 
 ```
 **Consigli:**
 - Il contatore caratteri manca sulla casella del resoconto: con un tetto a 20.000 nessuno sa quando sta esagerando.
-- presentforme ha lo stesso gate di coverage con ENV[CI] che ha rotto eketo: bug latente, stessa riga.
+- Il servizio billing ha lo stesso gate di coverage con ENV[CI] che ha rotto il servizio mail: bug latente, stessa riga.
 ```
 
 ## Inside a label

@@ -6,10 +6,13 @@ disable-model-invocation: true
 
 # Consolidare le pagine accettate
 
-Una pagina accettata è già cercabile, ma la fonte di verità è il file versionato in
-`$CLOSEYOURIT_KB_ROOT/`. Questo passaggio chiude il cerchio.
+Una pagina accettata è già cercabile, ma la fonte di verità è il file versionato nella tua
+knowledge base. Questo passaggio chiude il cerchio.
 
 Prerequisiti: `cyi whoami` autenticato; se non lo è, fermati e dillo.
+
+La cartella della knowledge base è `$CLOSEYOURIT_KB_ROOT`. Se è vuota o non esiste, dillo e fermati:
+non indovinare mai un percorso.
 
 ## 1. Cosa manca
 
@@ -24,53 +27,44 @@ Lista vuota → dillo e fermati. Per ogni riga prendi il contenuto completo con 
 
 ## 2. Scegliere la sezione
 
-| Contenuto | Dove |
-|---|---|
-| Errore risolto, col messaggio esatto | `troubleshooting/<dominio>.md` |
-| Regola o convenzione trasversale | `global/<argomento>.md` |
-| Cosa specifica di uno stack | `stacks/{rails,flutter,angular,nuxt}/<argomento>.md` |
-| Server, rete, DNS, provider | `infra/<argomento>.md` |
-| Procedura operativa ripetibile | `procedures/<nome>.md` |
-| Dominio di un progetto | `projects/<progetto>/<file>.md` |
+Apri il `README.md` o l'`AGENTS.md` della knowledge base, se li ha: lì sono scritte le sue
+convenzioni (sezioni, nomi dei file, formato). Seguile. Se non ne ha, guarda le cartelle e i file
+esistenti e imita quelli.
+
+Scegli la cartella per tipo di contenuto: errore risolto (col messaggio esatto), regola trasversale,
+cosa specifica di uno stack, infrastruttura, procedura ripetibile, dominio di un progetto. Usa le
+cartelle che la knowledge base ha già; non inventarne di nuove senza motivo.
 
 Nel dubbio fra due sezioni, scegli quella in cui la cercheresti col `grep` fra sei mesi.
 
-**Fatto quando:** ogni pagina ha un percorso di destinazione preso dalla tabella.
+**Fatto quando:** ogni pagina ha un percorso di destinazione preso dalle convenzioni della knowledge base.
 
 ## 3. Scrivere il documento
 
-Formato della KB: il file apre col titolo `# <Area> — <Argomento>` (niente front matter), nome in
-kebab-case, stile della sezione (tabelle dense, blocchi comando verbatim, solo prosa che serve).
+Segui il formato della knowledge base: titolo, nome del file e stile come gli altri documenti della
+sezione (tabelle dense, blocchi comando verbatim, solo prosa che serve).
 
 Se il documento esiste già, **aggiungi al file esistente**.
 
-`troubleshooting/` ha un formato rigido, da rispettare alla lettera:
+Se la sezione degli errori risolti ha un formato rigido, rispettalo alla lettera. Una voce completa
+contiene, in qualunque formato: il sintomo con il messaggio d'errore ESATTO (testo cercabile), il
+contesto, la data, la causa root in 1-3 righe, la soluzione finale (solo ciò che HA risolto), un
+riferimento e dei tag. Se la knowledge base numera le voci, il numero è progressivo: guarda l'ultimo
+usato nel file prima di sceglierlo.
 
-```markdown
-## [TS-<DOMINIO>-<NNN>] Titolo breve del sintomo
-
-**Sintomo** (testo cercabile — incolla il messaggio d'errore ESATTO): `...`
-**Stack/Contesto**: ...
-**Data**: AAAA-MM-GG
-**Causa root**: perché succede (1-3 righe).
-**Soluzione finale**: il comando/diff/config che HA risolto — solo quello.
-**Riferimento**: progetto, PR/commit, link.
-**Tag**: parola1, parola2
-```
-
-L'`NNN` è progressivo per dominio: guarda l'ultimo usato nel file prima di sceglierlo.
-
-**Fatto quando:** file nella sezione scelta, aperto dal titolo; voci `troubleshooting/` complete, `NNN` nuovo.
+**Fatto quando:** file nella sezione scelta, nel formato della knowledge base; voci di errore complete, con numero nuovo se la knowledge base le numera.
 
 ## 4. Aggiornare l'indice
 
-Gli `INDEX.md` sono scritti a mano e vanno tenuti allineati:
+Se la knowledge base tiene degli indici scritti a mano (per esempio un `INDEX.md` per sezione),
+vanno tenuti allineati:
 
-- documento nuovo in una sezione → riga nella tabella dell'`INDEX.md` di quella sezione;
-- voce nuova in `troubleshooting/` → aggiorna anche il conteggio nella tabella dei domini;
-- documento che serve sempre → valuta una riga nella «Mappa rapida» di `$CLOSEYOURIT_KB_ROOT/CLAUDE.md`.
+- documento nuovo in una sezione → riga nell'indice di quella sezione;
+- voce nuova in una sezione con conteggi → aggiorna anche il conteggio;
+- documento che serve sempre → valuta una riga nella mappa rapida del file di istruzioni principale
+  della knowledge base.
 
-**Fatto quando:** ogni documento nuovo ha la sua riga nell'`INDEX.md` e i conteggi dei domini tornano.
+**Fatto quando:** ogni documento nuovo ha la sua riga nell'indice, se la knowledge base ne ha, e i conteggi tornano.
 
 ## 5. Chiudere
 

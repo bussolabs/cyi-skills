@@ -32,9 +32,9 @@ numeri È il risultato — e il censimento resta col tetto a Ipotesi.
 
 1. `coverage/.resultset.json` locale, se le tre condizioni passano.
 2. `cyi coverage show -p <KEY>`: l'estratto pubblicato dalla CI dal branch di default
-   (CYSK-25/26) — dice subito se la misura è credibile.
+   — dice subito se la misura è credibile.
 3. Artifact CI degli shard (retention 1 giorno).
 4. Esecuzione locale della suite SOLO su autorizzazione esplicita, col costo dichiarato
-   (closeyourit-rails: 13.150 esempi, ~61 minuti seriali).
+   (una suite Rails grande: 13.150 esempi, ~61 minuti seriali).
 
 **Mai** dedurre la copertura per-file da `.last_run.json`: contiene solo il totale.

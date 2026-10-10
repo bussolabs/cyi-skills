@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// dead_code_inventory.mjs — CYSK-28.
+// dead_code_inventory.mjs — static inventory of dead-code candidates.
 //
 // The scanner behind the unused-code map: it COLLECTS AND NORMALIZES, it does not decide, write
 // or delete. The reading (verdicts, thresholds, tickets) lives in SKILL.md.

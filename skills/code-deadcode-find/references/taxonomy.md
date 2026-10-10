@@ -1,6 +1,6 @@
 # Tassonomia per kind — Segnale / Evidenza / Lettura / Falsi positivi
 
-I numeri sono misure vere su `closeyourit-rails` (~4.240 `.rb` + 1.800 `.erb`): 81 siti di `send`,
+I numeri sono misure vere su una grande app Rails (~4.240 `.rb` + 1.800 `.erb`): 81 siti di `send`,
 6 `constantize`, 499 callback per simbolo. La misura che governa tutto: **484 classi
 «apparentemente mai citate» sul piano, quasi tutte vive.**
 
@@ -28,7 +28,7 @@ I numeri sono misure vere su `closeyourit-rails` (~4.240 `.rb` + 1.800 `.erb`): 
 | Callback per simbolo | `before_action :nome` è un token, ma 499 siti rendono il conteggio rumore |
 
 Possono essere dichiarati morti SOLO dalla copertura (`mai_caricato` con le tre condizioni verdi)
-o dalla telemetria d'uso (CYSK-29, reporter vivo e non troncato).
+o dalla telemetria d'uso (reporter vivo e non troncato).
 
 ## Allowlist dei nomi-hook (mai candidati, contati fra i soppressi)
 

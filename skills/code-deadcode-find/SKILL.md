@@ -20,7 +20,7 @@ node scripts/dead_code_inventory.mjs <repo> --coverage <path/.resultset.json>
 
 - Si ferma da solo su un worktree collegato: misura solo checkout principali.
 - Se manca il resultset locale: `cyi coverage show -p <KEY>` dice se la CI ne ha pubblicato uno
-  (CYSK-25/26). Eseguire la suite localmente SOLO su autorizzazione esplicita, dichiarando il costo.
+  (la CI del progetto deve pubblicarlo). Eseguire la suite localmente SOLO su autorizzazione esplicita, dichiarando il costo.
 - **Mai** dedurre la copertura per-file da `.last_run.json`.
 
 ## 2. Le tre assi (dettaglio: references/taxonomy.md)
@@ -36,7 +36,7 @@ node scripts/dead_code_inventory.mjs <repo> --coverage <path/.resultset.json>
    Usabile SOLO se le tre condizioni passano (references/coverage.md); altrimenti l'asse si spegne
    e resta il censimento, col tetto a Ipotesi.
 
-## 3. La tabella dei verdetti (confidenze da global/agent-findings.md)
+## 3. La tabella dei verdetti (confidenze da `cyi:tickets-manage`, `references/rilievi.md`)
 
 | Famiglia | Statica | Copertura | Verdetto | Confidenza | Ticket |
 |---|---|---|---|---|---|
@@ -49,9 +49,9 @@ node scripts/dead_code_inventory.mjs <repo> --coverage <path/.resultset.json>
 | qualsiasi | qualsiasi | file più giovane di 30 giorni | Osservazione | Ipotesi | no |
 
 **Codice nato ieri non è codice morto.** La doppia prova è la dottrina
-(`global/agent-findings.md`): con una prova sola resta un'osservazione.
+(`cyi:tickets-manage`, `references/rilievi.md`): con una prova sola resta un'osservazione.
 
-La telemetria d'uso (`cyi usage list` / `cyi usage reporters`, CYSK-29) è il terzo occhio per la
+La telemetria d'uso (`cyi usage list` / `cyi usage reporters`) è il terzo occhio per la
 famiglia convenzionale — ma SOLO se il reporter del kind è vivo da almeno la finestra richiesta e
 non ha troncato (`truncated YES` squalifica il kind). `cyi metrics list` e `cyi analytics show`
 servono solo a **smentire** un candidato, mai a confermarlo.
