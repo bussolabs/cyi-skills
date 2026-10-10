@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lib.sh — deterministic cyi + delivery guards for the autopilot skill. Source it: `. lib.sh`
+# lib.sh — deterministic cyi + delivery guards for the cyi:tickets-implement skill. Source it: `. lib.sh`
 #
 # Requires: cyi + gh authenticated, git. The push/PR/comment are side-effecting (delivery); the guards
 # below refuse anything outside the safe envelope BEFORE acting. Never reads token or credential files.

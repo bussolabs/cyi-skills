@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lib.sh — read-only release helpers for the closer-staging skill. Source it: `. lib.sh`
+# lib.sh — read-only release helpers for the cyi:tickets-release-staging skill. Source it: `. lib.sh`
 #
 # The push of main and of the tag happens IN HERE, not on the model's command line: the guardrails
 # allow the model only `git push origin ticket/…`. Never force-push, never a local deploy: tags only.
@@ -117,7 +117,7 @@ pr_releasable() {
 # `beta`: closeyourit-automator, the only repository with a real beta channel (release.yml).
 # `none`: everything else — merge into the main branch and that is it, no tag, no surprise.
 #
-# The twin in closer-production/scripts/lib.sh is NOT touched: there the tag is stable and the question is
+# The twin in tickets-release-production/scripts/lib.sh is NOT touched: there the tag is stable and the question is
 # a different one.
 # next_free_prerelease TAG [CWD] — CYSK-6. Returns TAG if nobody has used it yet, otherwise the
 # same number with the final counter raised to the first free one. The number ALWAYS starts from the one
@@ -223,7 +223,7 @@ is_safe_tag() {
   [[ "$t" =~ ^v[0-9A-Za-z][0-9A-Za-z.+-]*$ ]]
 }
 
-# CYSK-3 — twins of those in closer-production/scripts/lib.sh, for the same reason: the question
+# CYSK-3 — twins of those in tickets-release-production/scripts/lib.sh, for the same reason: the question
 # is asked of the commit about to be published, not of a worktree file. The ticket worktree is
 # still on `ticket/<CODE>`, whose CHANGELOG predates the release: reading it answered a different
 # question. The file-based version that lived here did not even have a caller.

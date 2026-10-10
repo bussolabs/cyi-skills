@@ -1,7 +1,7 @@
 # Production release reference
 
 How CloseYourIt promotes a ticket to **production**, after staging is green. **The git tag IS the
-version.** No merge happens here (closer-staging already merged the ticket to `main`).
+version.** No merge happens here (cyi:tickets-release-staging already merged the ticket to `main`).
 
 ## The signal: a STABLE tag
 

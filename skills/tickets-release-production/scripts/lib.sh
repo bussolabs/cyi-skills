@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lib.sh — read-only release helpers for the closer-production skill. Source it: `. lib.sh`
+# lib.sh — read-only release helpers for the cyi:tickets-release-production skill. Source it: `. lib.sh`
 #
 # The tag push happens IN HERE, not on the model's command line: the guardrails allow the model
 # only `git push origin ticket/…`. Never force-push, never a local deploy: tags only.

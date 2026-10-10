@@ -209,15 +209,15 @@ fold_release_files() {
     if [ "$file" = ".claude-plugin/plugin.json" ]; then
       # CYSK-40 — see manifest_with_version: base manifest + worktree version number, nothing else.
       # No manifest on the base means nothing to version: a new one is not born from a ticket branch.
-      [ -n "$tree_blob" ] || { echo "closer-staging: $file non esiste su $base: dal worktree non entra" >&2; continue; }
+      [ -n "$tree_blob" ] || { echo "cyi:tickets-release-staging: $file non esiste su $base: dal worktree non entra" >&2; continue; }
       wt_version="$(manifest_body_version "$(cat "$CWD/$file")" || true)"
-      [ -n "$wt_version" ] || { echo "closer-staging: $file nel worktree non dichiara una versione leggibile: non entra" >&2; continue; }
+      [ -n "$wt_version" ] || { echo "cyi:tickets-release-staging: $file nel worktree non dichiara una versione leggibile: non entra" >&2; continue; }
       rewritten="$(manifest_with_version "$(git -C "$CWD" cat-file blob "$tree_blob")" "$wt_version")" \
         || { rm -f "$idx"; die 1 "$file su $base non ha una riga \"version\" riscrivibile: il numero $wt_version non si porta dentro"; }
       wt_blob="$(printf '%s\n' "$rewritten" | git -C "$CWD" hash-object -w --stdin)" \
         || { rm -f "$idx"; die 1 "could not write the manifest carrying $wt_version"; }
       [ "$wt_blob" != "$tree_blob" ] || continue
-      echo "closer-staging: $file: dal worktree entra solo il numero di versione ($wt_version), il resto resta quello di $base" >&2
+      echo "cyi:tickets-release-staging: $file: dal worktree entra solo il numero di versione ($wt_version), il resto resta quello di $base" >&2
     # The base moved after the split: what is there and not in the worktree is someone else's
     # work, and must be kept. When a term of comparison is missing (a new file on one side only, history
     # without a common ancestor) there is no blind merge: it would overwrite again, which is the defect.
@@ -227,14 +227,14 @@ fold_release_files() {
         die 1 "$file: il ramo $base e il worktree hanno scritto sulle stesse righe.\nUnisci $base nel ramo del ticket e riprova: il rilascio non sceglie al posto tuo quale versione perdere."
       }
       wt_blob="$merged"
-      echo "closer-staging: $file fuso col ramo base (tre vie): nessuna riga già pubblicata è andata persa" >&2
+      echo "cyi:tickets-release-staging: $file fuso col ramo base (tre vie): nessuna riga già pubblicata è andata persa" >&2
       [ "$wt_blob" = "$tree_blob" ] && continue
     fi
 
     GIT_INDEX_FILE="$idx" git -C "$CWD" update-index --add --cacheinfo "100644,$wt_blob,$file" \
       || { rm -f "$idx"; die 1 "could not stage $file for the release commit"; }
     carried=$(( carried + 1 ))
-    echo "closer-staging: $file dal worktree portato nel rilascio" >&2
+    echo "cyi:tickets-release-staging: $file dal worktree portato nel rilascio" >&2
   done
 
   if [ "$carried" -eq 0 ]; then rm -f "$idx"; printf '%s' "$base"; return 0; fi
@@ -244,7 +244,7 @@ fold_release_files() {
   rm -f "$idx"
   commit="$(git -C "$CWD" commit-tree "$newtree" -p "$base" -m "$message")" \
     || die 1 "could not create the release commit"
-  echo "closer-staging: commit di rilascio $commit" >&2
+  echo "cyi:tickets-release-staging: commit di rilascio $commit" >&2
   printf '%s' "$commit"
 }
 
@@ -276,7 +276,7 @@ if [ "$GUARD_CHANNEL" = "none" ]; then
 else
   [ -n "$TAG" ] || die 2 "missing --tag: su questo repository un canale di prova esiste, quindi il numero serve"
   is_safe_tag "$TAG" || die 2 "unsafe tag: \"$TAG\""
-  is_prerelease_tag "$TAG" || die 2 "staging needs a PRERELEASE tag (vX.Y.Z-<suffix>), got \"$TAG\" — use closer-production for a stable tag"
+  is_prerelease_tag "$TAG" || die 2 "staging needs a PRERELEASE tag (vX.Y.Z-<suffix>), got \"$TAG\" — use cyi:tickets-release-production for a stable tag"
 fi
 
 # CYSK-6 — the fetch does NOT go through `run`: in dry-run `run` prints and does not execute, so the
@@ -298,7 +298,7 @@ if ! git -C "$CWD" var GIT_COMMITTER_IDENT >/dev/null 2>&1; then
   GIT_COMMITTER_NAME="${GIT_COMMITTER_NAME:-$GIT_AUTHOR_NAME}"
   GIT_COMMITTER_EMAIL="${GIT_COMMITTER_EMAIL:-$GIT_AUTHOR_EMAIL}"
   export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
-  echo "closer-staging: no git identity resolved here — authoring as $GIT_COMMITTER_NAME <$GIT_COMMITTER_EMAIL>"
+  echo "cyi:tickets-release-staging: no git identity resolved here — authoring as $GIT_COMMITTER_NAME <$GIT_COMMITTER_EMAIL>"
 fi
 
 # Already released? Ask the repository, not our own bookkeeping. A phase can be re-dispatched after its
@@ -326,7 +326,7 @@ CHANGELOG_VERSION="${CHANGELOG_VERSION%%-*}"
 # entry is asked for.
 changelog_gate() {
   local ref="$1"
-  changelog_present "$ref" "$CWD" || { echo "closer-staging: nessun CHANGELOG.md su $ref — nessuna voce richiesta."; return 0; }
+  changelog_present "$ref" "$CWD" || { echo "cyi:tickets-release-staging: nessun CHANGELOG.md su $ref — nessuna voce richiesta."; return 0; }
   changelog_ready "$ref" "$CHANGELOG_VERSION" "$CWD" && return 0
   die 3 "CHANGELOG.md at $ref has no '## [$CHANGELOG_VERSION]' entry.\n  Nothing has been pushed or tagged: this stops before the irreversible part.\n  In the worktree CHANGELOG.md, move the lines under '## [Unreleased]' into a new section (the release folds it in by itself), at the start of a line:\n\n    ## [$CHANGELOG_VERSION] - YYYY-MM-DD\n    - <what changed, for whoever uses the product>\n\n  then re-run. Production requires this exact heading on the sealed commit and cannot add it later."
 }
@@ -382,7 +382,7 @@ if git -C "$CWD" merge-base --is-ancestor "$HEAD_SHA" "origin/$BASE" 2>/dev/null
       fi
     done
   fi
-  echo "closer-staging: gia' rilasciato — il codice approvato e' gia' dentro origin/$BASE, niente da unire."
+  echo "cyi:tickets-release-staging: gia' rilasciato — il codice approvato e' gia' dentro origin/$BASE, niente da unire."
   echo "  entrato con: $ANCHOR"
   if [ "$EXECUTE" = "true" ]; then
     WITH_LOG="$(fold_release_files "origin/$BASE" "chore(release): release files for ${TAG:-$DONE_TAG}")"
@@ -421,13 +421,13 @@ if git -C "$CWD" merge-base --is-ancestor "$HEAD_SHA" "origin/$BASE" 2>/dev/null
       echo "[anteprima] e taglierei $TAG sul punto d'ingresso, non sulla punta del ramo"
     fi
   fi
-  echo "closer-staging: EVIDENCE"
+  echo "cyi:tickets-release-staging: EVIDENCE"
   echo "  commit: $(git -C "$CWD" rev-parse "$DONE_COMMIT^{commit}" 2>/dev/null || printf '%s' "$DONE_COMMIT")"
   echo "  base:   origin/$BASE (contiene il codice approvato)"
   echo "  tag:    ${DONE_TAG:-<nessuno>}"
   echo "  files changed vs base:"
   git -C "$CWD" show --stat --oneline "$DONE_COMMIT" 2>/dev/null | sed 's/^/    /'
-  echo "closer-staging: done (already released). Next: verify staging is green, then closer-production."
+  echo "cyi:tickets-release-staging: done (already released). Next: verify staging is green, then cyi:tickets-release-production."
   exit 0
 fi
 
@@ -444,7 +444,7 @@ case "$GATE" in
     die 4 "non sono riuscito a leggere i controlli della proposta $BRANCH: GitHub non ha risposto, oppure i controlli attesi non risultano ancora partiti.\n  Non e' un giudizio sul lavoro: si riprova piu' tardi. Nessuna decisione da prendere."
     ;;
   unverified)
-    echo "closer-staging: ATTENZIONE — nessun controllo automatico ha verificato questo codice (questo repository non ne ha). Si rilascia, ma non e' verde."
+    echo "cyi:tickets-release-staging: ATTENZIONE — nessun controllo automatico ha verificato questo codice (questo repository non ne ha). Si rilascia, ma non e' verde."
     ;;
   merged)
     # CYSK-34 — already merged and not caught by the «already released» branch above: the approved code
@@ -468,10 +468,10 @@ fi
 if [ "$PR_TIP" != "$HEAD_SHA" ]; then
   die 3 "il codice e' cambiato dopo la tua approvazione: non unisco niente e non pubblico niente.\n  approvato: $HEAD_SHA\n  adesso:    $PR_TIP\n  Guarda il codice nuovo e decidi se approvarlo: la decisione torna a te, non a questa procedura."
 fi
-echo "closer-staging: il codice e' ancora quello approvato ($HEAD_SHA)"
+echo "cyi:tickets-release-staging: il codice e' ancora quello approvato ($HEAD_SHA)"
 
 CHANNEL="$(staging_channel "$CWD")"
-echo "closer-staging: ticket=$TICKET branch=$BRANCH head=$HEAD_SHA tag=${TAG:-<nessuno>} canale=$CHANNEL execute=$EXECUTE"
+echo "cyi:tickets-release-staging: ticket=$TICKET branch=$BRANCH head=$HEAD_SHA tag=${TAG:-<nessuno>} canale=$CHANNEL execute=$EXECUTE"
 case "$CHANNEL" in
   deploy) echo "  -> il tag di prova mette in linea l'ambiente di prova (GitHub Actions)." ;;
   beta)   echo "  -> il tag di prova apre il canale beta (nessuna messa in linea)." ;;
@@ -488,7 +488,7 @@ esac
 # it matches by name, so a Rails app's own `config/` directory is caught too. `checkout --detach` then
 # updates every file EXCEPT the ones under `config/`, exits non-zero halfway and leaves the worktree on a
 # detached HEAD with a tree that matches neither branch. It is not recoverable from inside the sandbox
-# and it made closer-staging structurally unable to release any Rails repository.
+# and it made cyi:tickets-release-staging structurally unable to release any Rails repository.
 #
 # So the merge is built with plumbing, in the object database only: `merge-tree --write-tree` computes
 # the merged tree without an index or a working tree, `commit-tree` turns it into a real merge commit
@@ -522,7 +522,7 @@ if [ "$EXECUTE" = "true" ]; then
     || die 1 "merge conflict on $BRANCH into $BASE — resolve manually, not forcing"
   MERGE="$(git -C "$CWD" commit-tree "$TREE" -p "origin/$BASE" -p "$HEAD_SHA" -m "Merge $BRANCH (ticket $TICKET)")" \
     || die 1 "could not create the merge commit for $BRANCH into $BASE"
-  echo "closer-staging: merge commit $MERGE (tree $TREE, da $HEAD_SHA)"
+  echo "cyi:tickets-release-staging: merge commit $MERGE (tree $TREE, da $HEAD_SHA)"
 else
   echo "[dry-run] git -C $CWD merge-tree --write-tree origin/$BASE $HEAD_SHA (fails on conflict)"
   echo "[dry-run] git -C $CWD commit-tree <tree> -p origin/$BASE -p $HEAD_SHA -m \"Merge $BRANCH (ticket $TICKET)\""
@@ -551,7 +551,7 @@ run git -C "$CWD" push origin "${MERGE:-<merge>}:refs/heads/$BASE"
 #    staging: it published to everyone, or moved the bookmark the machines follow, or did nothing
 #    without failing. Here we just merge.
 if [ "$CHANNEL" = "none" ]; then
-  echo "closer-staging: nessun tag — su questo repository un canale di prova non esiste."
+  echo "cyi:tickets-release-staging: nessun tag — su questo repository un canale di prova non esiste."
 else
   run git -C "$CWD" tag "$TAG" "${MERGE:-<merge>}"
   run git -C "$CWD" push origin "$TAG"
@@ -564,7 +564,7 @@ fi
 PROOF=""
 if [ "$EXECUTE" = "true" ]; then
   PROOF="$(staging_proof "${MERGE}" "$CWD")"; PROOF_STATUS=$?
-  [ -n "$PROOF" ] && echo "closer-staging: $PROOF"
+  [ -n "$PROOF" ] && echo "cyi:tickets-release-staging: $PROOF"
   case "$PROOF_STATUS" in
     0) : ;;
     3) die 3 "il controllo automatico su questo codice non e' passato: ${PROOF:-nessun dettaglio}.\n  La lavorazione si ferma e chiede a una persona: il codice e' unito, il rilascio no." ;;
@@ -574,7 +574,7 @@ if [ "$EXECUTE" = "true" ]; then
     # The release is done: say what was seen and conclude. Watching the outcome is up to the
     # server, which opens production only once it has seen the code land.
     4) PROOF="staging-proof: controllo automatico non ancora leggibile (in corso o servizio muto): lo osserva il server"
-       echo "closer-staging: $PROOF" ;;
+       echo "cyi:tickets-release-staging: $PROOF" ;;
     *) die 4 "esito inatteso dal lettore del controllo automatico: $PROOF_STATUS" ;;
   esac
 fi
@@ -591,7 +591,7 @@ run "$(cyi_bin)" tickets comment "$TICKET" -p "$PROJECT" --body "Staging release
 # state of the checks that gated it. Printed here rather than left to the agent's memory, so what ends
 # up in the report is what actually happened.
 if [ "$EXECUTE" = "true" ]; then
-  echo "closer-staging: EVIDENCE"
+  echo "cyi:tickets-release-staging: EVIDENCE"
   echo "  commit: $MERGE"
   echo "  base:   origin/$BASE"
   echo "  tag:    ${TAG:-<nessuno: qui un canale di prova non esiste>}"
@@ -602,4 +602,4 @@ if [ "$EXECUTE" = "true" ]; then
   ( cd "$CWD" && gh pr checks "$BRANCH" 2>/dev/null | sed 's/^/    /' ) || echo "    (no PR checks readable)"
 fi
 
-echo "closer-staging: done ($([ "$EXECUTE" = true ] && echo executed || echo dry-run)). Next: verify staging is green, then closer-production."
+echo "cyi:tickets-release-staging: done ($([ "$EXECUTE" = true ] && echo executed || echo dry-run)). Next: verify staging is green, then cyi:tickets-release-production."

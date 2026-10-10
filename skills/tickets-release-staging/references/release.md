@@ -33,7 +33,7 @@ happened:
 - **could not look** (the service did not answer, or the check is still running) → the phase stays
   where it is: `blocked` with `reason` **and `retryable: true`**, so nobody is called for a network
   glitch. Under «what is needed from you», write that nothing is.
-- Production is a **stable** tag `vX.Y.Z` (no `-`) — that is the **closer-production** skill, not this one.
+- Production is a **stable** tag `vX.Y.Z` (no `-`) — that is the **cyi:tickets-release-production** skill, not this one.
 
 ## The version is received, not chosen
 
@@ -94,7 +94,7 @@ happened twice before anyone noticed (CYSK-31).
 5. **Tag** the merge commit with the prerelease tag and **push the tag** → CI deploys staging.
 6. **Record** on the ticket with `cyi tickets comment` (the `Projects::Release` row is created by the CI
    deploy job from its per-environment token — there is no `cyi releases create`).
-7. Emit the result. Do **not** wait for `deploy-staging` + `smoke-staging`: the server watches them and opens closer-production by itself.
+7. Emit the result. Do **not** wait for `deploy-staging` + `smoke-staging`: the server watches them and opens cyi:tickets-release-production by itself.
 
 ## Constraints
 - **Release-mode**: this step pushes `main` and tags, so it runs OUTSIDE the worktree/branch-push

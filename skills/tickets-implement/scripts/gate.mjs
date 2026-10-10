@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// gate.mjs — deterministic quality-gate runner + verdict for the autopilot skill.
+// gate.mjs — deterministic quality-gate runner + verdict for the cyi:tickets-implement skill.
 //
 // Ported from the automator's quality-gate.ts (CYAU-23). The skill reads `.closeyourit/quality-gate.yml`
 // (plain text) and drives this script per check; the script owns the DETERMINISM: run a check under a

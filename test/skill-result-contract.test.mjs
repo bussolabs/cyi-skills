@@ -100,6 +100,10 @@ const PROSE_IS_NOT_AN_EXIT = /prose in place of the result|free text is not|no s
 // steps of the ticket flow: no headless delivery, no result JSON, so the exit
 // contract does not concern them. The list is explicit: a new analysis skill must be added here by hand,
 // declaring that it does NOT produce a result — nobody ends up here by mistake.
+//
+// The other 16 skills of this plugin (tickets-manage, tickets-autopilot, product-*, kb-*, setup-*, ...)
+// are excluded on purpose, by the `name in RESULT_DEFINITION` filter below: they are not steps of the
+// automated flow and produce no result JSON.
 const INTERACTIVE_ANALYSIS_SKILLS = new Set(['code-deadcode-find'])
 
 const skills = readdirSync(SKILLS_DIR, {withFileTypes: true})

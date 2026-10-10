@@ -30,3 +30,12 @@ test('every SKILL.md frontmatter name is its folder name', () => {
     assert.match(head, new RegExp(`^name: ${name}$`, 'm'), name)
   }
 })
+
+test('no skill refers to a flow skill by its bare pre-rename name', () => {
+  const BARE_FLOW = /\bcloser-(staging|production)\b|\bskills\/(triage|plan|autopilot|dead-code)\/|(^|[\s`(])\/(triage|plan|autopilot|dead-code)\b|\btriage → plan → autopilot\b|\bthe autopilot skill\b|\bthe closer skill\b/
+  for (const file of files(path.join(ROOT, 'skills'))) {
+    readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+      assert.doesNotMatch(line, BARE_FLOW, `${path.relative(ROOT, file)}:${i + 1}`)
+    })
+  }
+})

@@ -43,7 +43,7 @@ run() { if [ "$EXECUTE" = "true" ]; then "$@" || die 1 "command failed: $*"; els
 # Guards.
 [ -n "$TICKET" ] && [ -n "$PROJECT" ] && [ -n "$TAG" ] || die 2 "missing --ticket/--project/--tag"
 is_safe_tag "$TAG" || die 2 "unsafe tag: \"$TAG\""
-is_stable_tag "$TAG" || die 2 "production needs a STABLE tag (vX.Y.Z, no dash), got \"$TAG\" — use closer-staging for a prerelease"
+is_stable_tag "$TAG" || die 2 "production needs a STABLE tag (vX.Y.Z, no dash), got \"$TAG\" — use cyi:tickets-release-staging for a prerelease"
 
 # CYSK-7 — the point to publish is RECEIVED, not chosen here. Before, without `--sha`, this script
 # took «whatever is now at the tip of the shared work»: between the end of the staging test and the
@@ -89,18 +89,18 @@ git -C "$CWD" merge-base --is-ancestor "$SHA" "origin/$BASE" 2>/dev/null \
 # same version number are a human decision, not something a script fixes on its own.
 EXISTING="$(tag_commit "$TAG" "$CWD")"
 if [ -n "$EXISTING" ]; then
-  echo "closer-production: già rilasciato — il tag $TAG esiste su $EXISTING."
+  echo "cyi:tickets-release-production: già rilasciato — il tag $TAG esiste su $EXISTING."
   if [ "$EXISTING" != "$SHA" ]; then
     echo "  nota: questa lavorazione puntava a $SHA. Il tag NON viene toccato; se le due versioni"
     echo "  differiscono per contenuto è una cosa da guardare a mano."
   fi
   run git -C "$CWD" push origin "$TAG"   # idempotent: aligns origin if the tag was only local
-  echo "closer-production: EVIDENCE"
+  echo "cyi:tickets-release-production: EVIDENCE"
   echo "  commit: $EXISTING"
   echo "  tag:    $TAG (preesistente, non ricreato)"
   echo "  files:"
   git -C "$CWD" show --stat --oneline "$EXISTING" 2>/dev/null | sed 's/^/    /'
-  echo "closer-production: done (already released)."
+  echo "cyi:tickets-release-production: done (already released)."
   exit 0
 fi
 
@@ -133,7 +133,7 @@ if manifest_present "$TARGET" "$CWD"; then
   fi
 fi
 
-echo "closer-production: ticket=$TICKET tag=$TAG target=$TARGET repo-kind=$KIND execute=$EXECUTE"
+echo "cyi:tickets-release-production: ticket=$TICKET tag=$TAG target=$TARGET repo-kind=$KIND execute=$EXECUTE"
 [ "$KIND" = "kamal" ] && echo "  -> Kamal repo: stable tag runs staging->[manual 'test' approval]->PRODUCTION. NOT auto-shipped." \
   || echo "  -> artifact repo: stable tag publishes the STABLE channel (no deploy)."
 
@@ -147,7 +147,7 @@ run "$(cyi_bin)" tickets comment "$TICKET" -p "$PROJECT" --body "Production tag 
 # Evidence of what is claimed: the cross-review rejects a report that asserts an outcome
 # with nothing verifiable behind it, and on a release it is right to.
 if [ "$EXECUTE" = "true" ]; then
-  echo "closer-production: EVIDENCE"
+  echo "cyi:tickets-release-production: EVIDENCE"
   echo "  commit: $(git -C "$CWD" rev-list -n1 "$TARGET" 2>/dev/null)"
   echo "  tag:    $TAG"
   echo "  from:   $SHA (sigla ricevuta, non scelta qui)"
@@ -161,4 +161,4 @@ if [ "$EXECUTE" = "true" ]; then
   git -C "$CWD" show --stat --oneline "$TARGET" 2>/dev/null | sed 's/^/    /'
 fi
 
-echo "closer-production: done ($([ "$EXECUTE" = true ] && echo executed || echo dry-run)). A human must approve the 'test' environment in GitHub Actions before production deploys."
+echo "cyi:tickets-release-production: done ($([ "$EXECUTE" = true ] && echo executed || echo dry-run)). A human must approve the 'test' environment in GitHub Actions before production deploys."
