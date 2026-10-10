@@ -37,11 +37,11 @@ is_deliverable_branch "$BRANCH" || die 2 "commit allowed only on ticket/<code>, 
 # On Linux the Claude Code sandbox mounts /dev/null over the paths it denies (.bashrc, .claude/…),
 # inside the worktree, for the whole session. `git add -A` aborts on them ("can only add regular
 # files"), so untracked device files are left out: no project versions a character device.
-# The automator's GitHub App has no `workflows` permission: GitHub refuses any push that touches
+# The CloseYourIt agent host's GitHub App has no `workflows` permission: GitHub refuses any push that touches
 # .github/workflows, after the work is already committed. Refuse before staging anything.
 WORKFLOWS="$(git -C "$CWD" status --porcelain --untracked-files=all -- .github/workflows | cut -c4-)"
 if [ -n "$WORKFLOWS" ]; then
-  die 2 "changes under .github/workflows cannot be delivered (GitHub refuses them from the automator): revert $(echo $WORKFLOWS) and name the CI change in work_report"
+  die 2 "changes under .github/workflows cannot be delivered (GitHub refuses them from the CloseYourIt agent host): revert $(echo $WORKFLOWS) and name the CI change in work_report"
 fi
 EXCLUDES=(':(exclude).closeyourit/session')
 while IFS= read -r -d '' path; do

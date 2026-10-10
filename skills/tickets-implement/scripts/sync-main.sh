@@ -38,7 +38,7 @@ if git -C "$CWD" merge-base --is-ancestor origin/main HEAD; then
   exit 0
 fi
 
-# CYAU-255 — the one conflict resolved here: CHANGELOG.md alone, where both sides only ADDED lines (no
+# The one conflict resolved here: CHANGELOG.md alone, where both sides only ADDED lines (no
 # ancestor line in any hunk). The ticket's unreleased entry goes first, main's new version section after.
 fold_changelog_additions() {
   [ "$(git -C "$CWD" diff --name-only --diff-filter=U)" = "CHANGELOG.md" ] || return 1

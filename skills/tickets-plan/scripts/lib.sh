@@ -8,7 +8,7 @@ set -uo pipefail
 # cyi_bin — resolve the cyi binary path.
 cyi_bin() { command -v cyi 2>/dev/null || echo "${HOME}/.local/bin/cyi"; }
 
-# project_key CODE — the project key is the prefix before the first dash (CYRA-132 -> CYRA).
+# project_key CODE — the project key is the prefix before the first dash (ABC-12 -> ABC).
 project_key() { printf '%s' "${1%%-*}"; }
 
 # ticket_json CODE KEY — full ticket as JSON (title/description/technical_analysis/scenarios/conditions/...).

@@ -2,8 +2,8 @@
 //
 // Two things the procedure said that were not true.
 //
-// The first: «the prerelease tag opens a channel reserved for testing». On one repository out of seven. On
-// all the others that tag published to everyone, or moved the «latest version» bookmark
+// The first: «the prerelease tag opens a channel reserved for testing». Only where the repository has one. On
+// the others that tag published to everyone, or moved the «latest version» bookmark
 // every machine follows, or did nothing without failing.
 //
 // The second: «released to staging», written without anyone having looked.
@@ -24,8 +24,8 @@ const LIB = path.join(ROOT, 'skills/tickets-release-staging/scripts/lib.sh')
 const tempDirs = []
 test.after(() => tempDirs.forEach((d) => rmSync(d, {recursive: true, force: true})))
 
-/** A real repository, with the desired remote and with or without config/deploy.yml. */
-function repo({deploy = false, origin = 'git@github.com:bussolabs/closeyourit-dart.git'} = {}) {
+/** A real repository, with the desired remote, with or without config/deploy.yml and an instructions file. */
+function repo({deploy = false, origin = 'git@github.com:example/library.git', instructions = null} = {}) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'cysk4-'))
   tempDirs.push(dir)
   const git = (...a) => execFileSync('git', ['-C', dir, ...a], {encoding: 'utf8'})
@@ -35,6 +35,7 @@ function repo({deploy = false, origin = 'git@github.com:bussolabs/closeyourit-da
     mkdirSync(path.join(dir, 'config'), {recursive: true})
     writeFileSync(path.join(dir, 'config/deploy.yml'), "service: x\n")
   }
+  if (instructions) writeFileSync(path.join(dir, instructions.file), instructions.body)
   return dir
 }
 
@@ -72,18 +73,20 @@ const REAL_JOBS = JSON.stringify({jobs: [{conclusion: 'success'}, {conclusion: '
 describe: {
   test('the channel: where a prerelease tag really goes', () => {
     assert.equal(channel(repo({deploy: true})), 'deploy')
-    assert.equal(channel(repo({origin: 'git@github.com:bussolabs/closeyourit-automator.git'})), 'beta')
-    // Everything else: no channel. It is the case that applied to six repositories out of seven, and where the tag
+    assert.equal(channel(repo({instructions: {file: 'AGENTS.md', body: '## CloseYourIt\n\nProject key: ABC\nStaging channel: beta\n'}})), 'beta')
+    assert.equal(channel(repo({instructions: {file: 'CLAUDE.md', body: '# Notes\n\n## CloseYourIt\nStaging channel: beta\n'}})), 'beta')
+    // Everything else: no channel. It is the common case, and the one where the tag
     // did damage instead of opening a staging run.
-    assert.equal(channel(repo({origin: 'git@github.com:bussolabs/closeyourit-dart.git'})), 'none')
-    assert.equal(channel(repo({origin: 'git@github.com:bussolabs/closeyourit-cli.git'})), 'none')
+    assert.equal(channel(repo()), 'none')
+    assert.equal(channel(repo({origin: 'git@github.com:example/beta-channel.git'})), 'none')
   })
 
-  // The repository name is read from the REMOTE: a worktree can be called anything, and
-  // inferring it from the folder would open a channel that does not exist.
-  test('the beta channel is recognized from the remote, not from the folder name', () => {
-    const fake = repo({origin: 'git@github.com:bussolabs/closeyourit-dart.git'})
-    assert.equal(channel(fake), 'none')
+  // The channel is DECLARED by the repository, never inferred from its remote or its folder: a worktree can be
+  // called anything, and a guess would open a channel that does not exist.
+  test('the beta channel is recognized only from the CloseYourIt section, not from the remote or another section', () => {
+    assert.equal(channel(repo({origin: 'git@github.com:example/app-beta.git'})), 'none')
+    assert.equal(channel(repo({instructions: {file: 'AGENTS.md', body: '## Other\nStaging channel: beta\n\n## CloseYourIt\nProject key: ABC\n'}})), 'none')
+    assert.equal(channel(repo({instructions: {file: 'AGENTS.md', body: '## CloseYourIt\nStaging channel: none\n'}})), 'none')
   })
 
   test('a green check that ran something: go ahead, and say which one', () => {

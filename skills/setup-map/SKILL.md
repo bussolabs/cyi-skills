@@ -26,12 +26,24 @@ altre partono anche da sole quando la richiesta corrisponde.
 4. `/cyi:tickets-autopilot` lavora il backlog da solo, un ticket alla volta.
 5. `cyi:delivery-releases-cut` taglia il rilascio con il tag; GitHub Actions fa il deploy.
 
+## Il flusso automatico di un ticket
+
+Queste le avvia l'agent host di CloseYourIt, una dopo l'altra, su un ticket alla volta. A mano servono
+solo per provarle.
+
+1. `/cyi:tickets-triage` classifica il ticket e chiede ciò che manca.
+2. `/cyi:tickets-plan` scrive il piano da far approvare.
+3. `/cyi:tickets-implement` fa il lavoro e apre la proposta di modifica.
+4. `/cyi:tickets-release-staging` unisce il lavoro approvato e lo porta in prova.
+5. `/cyi:tickets-release-production` lo porta in produzione.
+
 ## Qualcosa non va
 
 | Situazione | Skill |
 |---|---|
 | Errori, lentezze, sito giù, alert in produzione | `cyi:observability-errors-triage` |
 | Bug nel codice, regressioni, casi limite | `cyi:code-bugs-hunt` |
+| Codice che nessuno chiama (solo Rails) | `cyi:code-deadcode-find` |
 | CI rossa o lenta | `cyi:delivery-ci-analyze` |
 | Il prodotto intero: cosa funziona, cosa manca, quali ticket aprire | `/cyi:product-audit` |
 | Il sito non si trova su Google | `cyi:product-seo-audit` |

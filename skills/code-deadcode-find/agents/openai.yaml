@@ -1,0 +1,4 @@
+interface:
+  display_name: "CloseYourIt Dead Code"
+  short_description: "Mappa il codice Rails che nessuno chiama, con le prove"
+  default_prompt: "Usa $cyi:code-deadcode-find per mappare il codice morto di questo repository Rails."

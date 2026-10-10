@@ -7,11 +7,11 @@ kind and act accordingly. **The git tag IS the version** (no version file); `/ve
 
 - **A PRERELEASE tag** `vX.Y.Z-beta.N` is cut ONLY where a staging channel exists. `release.sh`
   decides for you (`staging_channel`) — you do not:
-  - `deploy` — the repo has `config/deploy.yml` (e.g. closeyourit-rails): the tag deploys **staging**
-    via GitHub Actions, then a smoke check of `/up` + `/version`.
-  - `beta` — **closeyourit-automator only**: the tag opens the beta channel (no deploy). It is the one
-    repository with a real beta channel; assuming "artifact repo = beta channel" was true for one repo
-    out of seven.
+  - `deploy` — the repo has `config/deploy.yml`: the tag starts the project's staging deploy on CI
+    (typically followed by a smoke check of `/up` + `/version`).
+  - `beta` — the repo **declares** a real beta channel, with the line `Staging channel: beta` in the
+    `## CloseYourIt` section of its `AGENTS.md` or `CLAUDE.md`: the tag opens that channel (no deploy).
+    Never guessed: assuming "artifact repo = beta channel" is rarely true.
   - `none` — everywhere else: the branch is merged to main and **no tag is cut**. Not a limitation: a
     tag there published the package to everyone as a normal version, or published the number written
     inside the project instead of the tag's, or moved the «latest» bookmark every machine follows, or
@@ -42,7 +42,7 @@ happened:
 `vX.Y.Z-beta.N`, counter included. Use exactly that string as `--tag`.
 
 Do **not** read the latest tag, and do not work out which digit should move: that job moved to the server
-(CYRA-621), which assigns the number inside the same transaction that hands you the work. Two
+which assigns the number inside the same transaction that hands you the work. Two
 workings of the same repo used to read the same «latest tag» and pick the same name, and the second
 one found out only when the push was rejected — after the merge to `main` had already happened.
 
@@ -58,17 +58,21 @@ the tag of the **same** version that already sits on the entry point or on a com
 The tag in the evidence is the one to report, not the one you asked for.
 
 On most repos there is no version file to bump. If the repo carries a `CHANGELOG.md`, write the entry
-now — under `## [X.Y.Z]` (the stable part of the received number, without `-beta.N`), moving there
-what sits under `## [Unreleased]`. A non-empty `## [Unreleased]` alone is not enough: production
-requires the exact heading on the sealed commit, and by then the entry can no longer be added. If the repo carries no `CHANGELOG.md`, nothing is asked
-and `release.sh` says so. The entries are user-facing and non-technical.
+now — under `## [X.Y.Z] - YYYY-MM-DD` (the stable part of the received number, without `-beta.N`),
+moving there what sits under `## [Unreleased]`; if nothing is there, write the entry for this ticket in
+the style the file already uses. Edit the file **in the worktree** with the file tools, never with a
+command: `release.sh` carries it into the release commit. A non-empty `## [Unreleased]` alone is not
+enough: production requires the exact heading on the sealed commit, and by then the entry can no
+longer be added — skipping it stops production two phases later. If the repo carries no
+`CHANGELOG.md`, nothing is asked and `release.sh` says so. The entries are user-facing and non-technical.
 
 A repo that ships a plugin does have one: `.claude-plugin/plugin.json`. Set its `version` to the same
-`X.Y.Z` in the worktree, with the file tools. `release.sh` carries both files into the release commit
-and stops — before any push or tag — if the manifest still declares another number. That check is not
-decoration: the publish workflow compares manifest and tag, so a tag cut on a stale manifest is
-created, pushed, and then publishes nothing, while every install stays on the previous version. It
-happened twice before anyone noticed (CYSK-31).
+`X.Y.Z` in the worktree, with the file tools. `release.sh` carries in **only that number**: the
+manifest on `main` is rewritten with the worktree's `version`, and every other line of the worktree
+manifest stays out of the release. It stops — before any push or tag — if the manifest still declares
+another number. That check is not decoration: the publish workflow compares manifest and tag, so a tag
+cut on a stale manifest is created, pushed, and then publishes nothing, while every install stays on
+the previous version and nobody notices.
 
 ## Sequence (see scripts/release.sh)
 
@@ -91,10 +95,10 @@ happened twice before anyone noticed (CYSK-31).
 2. **Reconcile** `origin/main` (fast-forward only — other tickets push main concurrently).
 3. **Merge** `ticket/<CODE>` into `main` cleanly (`--no-ff`, never force). On conflict: abort and report.
 4. **Push** `main` (normal push, never `--force`).
-5. **Tag** the merge commit with the prerelease tag and **push the tag** → CI deploys staging.
+5. **Tag** the merge commit with the prerelease tag (only where a staging channel exists) and **push the tag** → the project's CI deploys staging or opens the beta channel.
 6. **Record** on the ticket with `cyi tickets comment` (the `Projects::Release` row is created by the CI
-   deploy job from its per-environment token — there is no `cyi releases create`).
-7. Emit the result. Do **not** wait for `deploy-staging` + `smoke-staging`: the server watches them and opens cyi:tickets-release-production by itself.
+   deploy job from its per-environment token — `cyi` has no command that creates a release).
+7. Emit the result. Do **not** wait for the staging deploy and its checks: the server watches them and opens cyi:tickets-release-production by itself.
 
 ## Constraints
 - **Release-mode**: this step pushes `main` and tags, so it runs OUTSIDE the worktree/branch-push

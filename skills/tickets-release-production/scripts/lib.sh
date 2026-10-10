@@ -8,16 +8,17 @@ set -uo pipefail
 
 cyi_bin() { command -v cyi 2>/dev/null || echo "${HOME}/.local/bin/cyi"; }
 
-# project_key CODE — prefix before the first dash (CYRA-132 -> CYRA).
+# project_key CODE — prefix before the first dash (ABC-12 -> ABC).
 project_key() { printf '%s' "${1%%-*}"; }
 
 # ticket_json CODE KEY — full ticket JSON.
 ticket_json() { "$(cyi_bin)" tickets show "$1" -p "$2" --json; }
 
-# repo_kind [CWD] — 'kamal' if config/deploy.yml exists (rails), else 'artifact' (automator).
+# repo_kind [CWD] — 'deploy' if config/deploy.yml exists (the project deploys from CI on a tag), else
+# 'artifact' (the tag publishes a package or a channel).
 repo_kind() {
   local cwd="${1:-$(pwd)}"
-  if [ -f "$cwd/config/deploy.yml" ]; then echo kamal; else echo artifact; fi
+  if [ -f "$cwd/config/deploy.yml" ]; then echo deploy; else echo artifact; fi
 }
 
 # latest_semver_tag [CWD] — the highest v* tag, or empty.
@@ -40,8 +41,8 @@ is_safe_tag() {
 }
 
 # changelog_has_version REF VERSION [CWD] — true if the CHANGELOG *at the commit being tagged* has
-# `## [VERSION]` (VERSION = tag without leading v). Required for a Kamal/rails production release: the
-# CI check-changelog job runs on that commit, not on whatever happens to sit in a working tree.
+# `## [VERSION]` (VERSION = tag without leading v). Required when the project's CI checks the changelog:
+# that job runs on that commit, not on whatever happens to sit in a working tree.
 #
 # It used to read a FILE from the worktree, which is the wrong thing to look at: the closer works from
 # the ticket worktree, still on `ticket/<CODE>`, whose CHANGELOG predates the release. The check could
@@ -53,7 +54,7 @@ is_safe_tag() {
 # one producing an error, and the longer the CHANGELOG, the more certain it was to happen. The verdict now
 # comes from a here-string, which has no pipe at all.
 #
-# CYSK-3 — the form searched is EXACTLY the CI's: a literal `## [X.Y.Z]`, with a single space.
+# The form searched is EXACTLY the CI's: a literal `## [X.Y.Z]`, with a single space.
 # The old `^##[[:space:]]*\[` also accepted `##   [1.4.0]`, which the CI (`grep -Fq "## [$v]"`)
 # does not accept: the gate said yes to a release that then stopped at the automatic check, with the tag
 # already pushed — exactly the case where the system declares «released» and nothing reaches
@@ -67,10 +68,10 @@ changelog_has_version() {
 
 # changelog_present REF [CWD] — true if the commit about to be tagged CARRIES a CHANGELOG.md.
 #
-# CYSK-3 — the gate switched on the repository TYPE (`KIND = kamal`), which is the wrong thing to
-# look at, and it was wrong in both directions. An internal service without a CHANGELOG counted as kamal
-# and could NEVER reach production, for an entry nobody ever asked of it. The sites, which do have a
-# CHANGELOG, did not count as kamal: no question, tag pushed — and a tag cannot be taken back —
+# The gate used to switch on the repository TYPE (deploys or not), which is the wrong thing to
+# look at, and it was wrong in both directions. A deployed service without a CHANGELOG
+# could NEVER reach production, for an entry nobody ever asked of it. A repository that does have a
+# CHANGELOG but was not of that type got no question, tag pushed — and a tag cannot be taken back —
 # then the CI read the CHANGELOG, the entry was missing, and nothing reached production while the
 # work had already said «released».
 #
@@ -89,7 +90,7 @@ tag_commit() {
 
 # manifest_present REF [CWD] — true if the commit about to be tagged CARRIES `.claude-plugin/plugin.json`.
 #
-# CYSK-31 — a repository that distributes a plugin declares its version twice: in the CHANGELOG,
+# A repository that distributes a plugin declares its version twice: in the CHANGELOG,
 # written by humans, and in the manifest, read by the machine that installs it. The tag compared
 # only one of them. As for the CHANGELOG, the question is about the commit, not the repository type: a
 # repository without a manifest must answer nothing, and one that has it must answer about the
@@ -104,7 +105,7 @@ manifest_present() {
 # A fallback, not a parser: it reads a HAND-WRITTEN, formatted manifest, the only form in which this
 # file really exists. Outside that form — minified JSON on a single line — it does not guess: it
 # prints nothing, and the caller stops. Better to stop a sound release than to publish one with the
-# wrong version, which is the defect all this comes from (CYSK-31).
+# wrong version, which is the defect all this comes from.
 #
 # Brace depth is counted because `"version"` can also appear inside a nested object: only the
 # top-level one is accepted, the same one `jq -r .version` would return.

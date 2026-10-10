@@ -1,6 +1,6 @@
 ---
 name: code-deadcode-find
-description: Map the code nobody calls in a RAILS repository (only Rails: Nuxt auto-imports by convention, TS/oclif loads by path — the census would lie there). Runs scripts/dead_code_inventory.mjs, reads it with the three-axis model (family, static evidence, coverage), reports candidates WITH their proofs AND their blind spots, and never deletes anything. Ticket mode only on explicit request. Trigger: "codice morto", "dead code", "cosa non viene mai chiamato", "mappa del codice non usato".
+description: "Map the code nobody calls in a Rails repository: census, three-axis reading (family, static evidence, coverage), candidates with proofs and blind spots. Never deletes; tickets only on explicit request. Trigger: \"codice morto\", \"dead code\", \"cosa non viene mai chiamato\"."
 ---
 
 # dead-code — la mappa del codice che nessuno chiama
@@ -23,6 +23,8 @@ node scripts/dead_code_inventory.mjs <repo> --coverage <path/.resultset.json>
   (la CI del progetto deve pubblicarlo). Eseguire la suite localmente SOLO su autorizzazione esplicita, dichiarando il costo.
 - **Mai** dedurre la copertura per-file da `.last_run.json`.
 
+**Fatto quando:** l'inventario JSON esiste e sai se la copertura c'è, da dove viene, o perché manca.
+
 ## 2. Le tre assi (dettaglio: references/taxonomy.md)
 
 1. **Famiglia** — nominale (chi lo chiama scrive il nome: il censimento è una prova) vs
@@ -35,6 +37,8 @@ node scripts/dead_code_inventory.mjs <repo> --coverage <path/.resultset.json>
    `sconosciuta` · `deriva` (file nato dopo il run: assente ≠ mai caricato).
    Usabile SOLO se le tre condizioni passano (references/coverage.md); altrimenti l'asse si spegne
    e resta il censimento, col tetto a Ipotesi.
+
+**Fatto quando:** ogni candidato ha un valore per famiglia, evidenza statica e copertura.
 
 ## 3. La tabella dei verdetti (confidenze da `cyi:tickets-manage`, `references/rilievi.md`)
 
@@ -56,6 +60,8 @@ famiglia convenzionale — ma SOLO se il reporter del kind è vivo da almeno la 
 non ha troncato (`truncated YES` squalifica il kind). `cyi metrics list` e `cyi analytics show`
 servono solo a **smentire** un candidato, mai a confermarlo.
 
+**Fatto quando:** ogni candidato ha una riga della tabella: verdetto, confidenza, ticket sì o no.
+
 ## 4. Il referto
 
 Ordinato per classe (Rimovibile → Ramo morto → Vive solo per il test → Da verificare in produzione
@@ -73,6 +79,8 @@ Tre sezioni fisse, SEMPRE:
 
 Se non emerge niente: si dice, col perimetro. Nessun problema inventato.
 
+**Fatto quando:** il referto ha le tre sezioni fisse e ogni candidato dichiara la prova che manca.
+
 ## 5. Modalità Ticket — solo su richiesta esplicita
 
 - `cyi whoami` per l'auth; `cyi projects github-map` per risolvere la key (mai indovinare).
@@ -82,3 +90,5 @@ Se non emerge niente: si dice, col perimetro. Nessun problema inventato.
   per simbolo. Kind `task`, mai `bug`: non c'è un comportamento che sbaglia.
 - DoD: «il codice è rimosso, oppure il ticket spiega perché resta» · «la suite resta verde» ·
   «la copertura non scende».
+
+**Fatto quando:** ogni grappolo ha un ticket nuovo o già esistente, oppure l'utente non ha chiesto i ticket.

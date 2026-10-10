@@ -65,6 +65,7 @@ Rilevarli dal repository (sola lettura), poi mostrarli all'utente in una tabella
 | `Release` | un workflow in `.github/workflows/` che parte su `push: tags` → `tag vX.Y.Z triggers <file>`; nessuno → `none` |
 | `Test command` | quello che il README o il file di istruzioni già indicano; altrimenti dallo stack (`npm test`, `bundle exec rspec`, `cargo test`, `pytest`, `flutter test`, `go test ./...`) |
 | `Ticket language` | `$CLOSEYOURIT_LANG` se impostata; altrimenti chiedere (`it`, `en`, …) |
+| `Staging channel` (facoltativa, non fa parte delle sette) | `beta` solo se l'utente la aggiunge perché un tag di prerelease apre davvero un canale beta; la legge `cyi:tickets-release-staging`, assente = nessun canale |
 
 File di versione: solo quelli tracciati (`git ls-files`), tutti, separati da virgola.
 

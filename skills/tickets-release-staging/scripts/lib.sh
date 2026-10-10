@@ -8,7 +8,7 @@ set -uo pipefail
 
 cyi_bin() { command -v cyi 2>/dev/null || echo "${HOME}/.local/bin/cyi"; }
 
-# project_key CODE — prefix before the first dash (CYRA-132 -> CYRA).
+# project_key CODE — prefix before the first dash (ABC-12 -> ABC).
 project_key() { printf '%s' "${1%%-*}"; }
 
 # ticket_json CODE KEY — full ticket JSON.
@@ -18,7 +18,7 @@ ticket_json() { "$(cyi_bin)" tickets show "$1" -p "$2" --json; }
 #
 # The HUMAN stop is not here: the server dispatches closer_staging only when a person has already
 # approved the work inside CloseYourIt (autopilot_approved_at). Requiring it again as
-# `reviewDecision == APPROVED` was both redundant and UNSATISFIABLE: the automator opens the
+# `reviewDecision == APPROVED` was both redundant and UNSATISFIABLE: the CloseYourIt agent host opens the
 # proposals with the operator's account, and GitHub forbids approving your own — no account
 # could set it, and every release died with «not approved by a human» however many times the human
 # approved. That lesson stands: the human stop is upstream, not here.
@@ -50,7 +50,7 @@ pr_gate() {
     printf 'unknown\n'; return 0
   fi
 
-  # CYSK-34 — an ALREADY MERGED proposal has `mergeable: UNKNOWN` forever: GitHub does not recompute
+  # An ALREADY MERGED proposal has `mergeable: UNKNOWN` forever: GitHub does not recompute
   # what is no longer there to merge. On a retry of a release already done the gate answered «I don't
   # know» about a gate already passed, and the phase stopped. Merged is merged: it is its own outcome.
   # A proposal closed WITHOUT being merged is not released, instead: it is a no.
@@ -102,24 +102,22 @@ pr_releasable() {
 
 # staging_channel [CWD] — where a prerelease tag really goes on THIS repository: `deploy`, `beta`, `none`.
 #
-# CYSK-4 — the procedure said a prerelease tag opens a channel reserved for testing everywhere. That was
-# almost never true, and what it did elsewhere was worse than nothing:
-#   - on the two JavaScript packages it published to everyone, like a normal version;
-#   - on Ruby and Flutter it published the number written inside the project, not the tag's: again
-#     a release to everyone;
-#   - on Python it did nothing and did not fail, so it looked successful;
-#   - on the monitoring servers' program it moved the «latest version» bookmark, which every
-#     machine follows: untested work became what everybody downloads;
-#   - on the instructions container it simply failed.
-# Then, in each of these cases, «released to staging» was written without anyone having tested anything.
+# The procedure used to say a prerelease tag opens a channel reserved for testing everywhere. That is
+# rarely true, and what it does elsewhere is worse than nothing: a package publishes it to everyone like a
+# normal version, or publishes the number written inside the project instead of the tag's; a release
+# workflow does nothing and does not fail, so it looks successful; a «latest version» bookmark every
+# machine follows moves, and untested work becomes what everybody downloads; or the workflow just fails.
+# In each case «released to staging» was written without anyone having tested anything.
 #
 # `deploy`: config/deploy.yml exists, the tag brings the staging environment online.
-# `beta`: closeyourit-automator, the only repository with a real beta channel (release.yml).
+# `beta`: the repository declares a real beta channel, with the line `Staging channel: beta` in the
+#         `## CloseYourIt` section of its AGENTS.md or CLAUDE.md (the section cyi:setup-init writes).
+#         Declared, never guessed: a wrong guess publishes untested work to everyone.
 # `none`: everything else — merge into the main branch and that is it, no tag, no surprise.
 #
 # The twin in tickets-release-production/scripts/lib.sh is NOT touched: there the tag is stable and the question is
 # a different one.
-# next_free_prerelease TAG [CWD] — CYSK-6. Returns TAG if nobody has used it yet, otherwise the
+# next_free_prerelease TAG [CWD] — returns TAG if nobody has used it yet, otherwise the
 # same number with the final counter raised to the first free one. The number ALWAYS starts from the one
 # the caller gave for THIS work: before, it started from the tag found in the history, which with two
 # pieces of work released in a row is the OTHER ticket's, and the wrong number ended up on the ticket.
@@ -139,15 +137,21 @@ next_free_prerelease() {
 }
 
 staging_channel() {
-  local cwd="${1:-$(pwd)}"
+  local cwd="${1:-$(pwd)}" file value=""
   [ -f "$cwd/config/deploy.yml" ] && { printf 'deploy\n'; return 0; }
 
-  # The repository name is read from the remote, not from the folder name: a worktree can be called
-  # anything, and getting it wrong here would mean opening a channel that does not exist.
-  local origin_url
-  origin_url="$(git -C "$cwd" remote get-url origin 2>/dev/null || true)"
-  case "$origin_url" in
-    *closeyourit-automator*) printf 'beta\n' ;;
+  # Read from the repository's own instructions, not from its name, its remote or its folder: a worktree
+  # can be called anything, and getting it wrong here would mean opening a channel that does not exist.
+  for file in "$cwd/AGENTS.md" "$cwd/CLAUDE.md"; do
+    [ -f "$file" ] || continue
+    value="$(awk '
+      /^## / { inside = ($0 ~ /^## CloseYourIt[[:space:]]*$/); next }
+      inside && /^Staging channel:/ { sub(/^Staging channel:[[:space:]]*/, ""); sub(/[[:space:]]*$/, ""); print; exit }
+    ' "$file")"
+    [ -n "$value" ] && break
+  done
+  case "$value" in
+    beta) printf 'beta\n' ;;
     *) printf 'none\n' ;;
   esac
 }
@@ -155,7 +159,7 @@ staging_channel() {
 # staging_proof REF [CWD] — goes and LOOKS at the automatic check started on REF and reports what it
 # saw. Prints a readable line on stdout and returns the outcome as the exit code.
 #
-# CYSK-4 — before, the procedure just wrote «released to staging»: nobody had verified anything,
+# Before, the procedure just wrote «released to staging»: nobody had verified anything,
 # and whoever read the ticket believed a test had happened. Here the difference between the
 # four outcomes is everything: two go ahead, for different reasons that must be stated; one calls a
 # person; one calls nobody because there is nothing to decide.
@@ -223,7 +227,7 @@ is_safe_tag() {
   [[ "$t" =~ ^v[0-9A-Za-z][0-9A-Za-z.+-]*$ ]]
 }
 
-# CYSK-3 — twins of those in tickets-release-production/scripts/lib.sh, for the same reason: the question
+# Twins of those in tickets-release-production/scripts/lib.sh, for the same reason: the question
 # is asked of the commit about to be published, not of a worktree file. The ticket worktree is
 # still on `ticket/<CODE>`, whose CHANGELOG predates the release: reading it answered a different
 # question. The file-based version that lived here did not even have a caller.
@@ -249,7 +253,7 @@ changelog_has_version() {
 # changelog_ready REF VERSION [CWD] — what is enough to publish to staging: the entry for the tag's
 # stable version, `## [X.Y.Z]`, exactly as production will ask it of the sealed commit.
 #
-# CYAU-232 — a non-empty `## [Unreleased]` used to be enough here, on the idea that staging did not
+# A non-empty `## [Unreleased]` used to be enough here, on the idea that staging did not
 # know the number yet. It does: the server assigns it before the phase starts. Production requires the
 # exact heading on a commit it cannot change, so accepting Unreleased here stopped every production run.
 changelog_ready() {
@@ -259,7 +263,7 @@ changelog_ready() {
 
 # pr_head_oid BRANCH [CWD] — the branch tip AS GITHUB SEES IT, not the copy on disk.
 #
-# CYSK-5 — the distinction is the whole ticket. The machine asked GitHub whether the work was fine, and
+# The distinction is the whole point. The machine asked GitHub whether the work was fine, and
 # then merged what it found on its own copy. That copy is never realigned: the local branch
 # is born once and from then on only the machine moves it, never the fixes arriving from the site. If the
 # reviewer fixed a line on the site, the go-ahead came THANKS to that fix and then the
@@ -276,12 +280,12 @@ pr_head_oid() {
 
 # manifest_present REF [CWD] — true if the commit about to be tagged CARRIES `.claude-plugin/plugin.json`.
 #
-# CYSK-31 — a repository that distributes a plugin declares its version twice: in the CHANGELOG,
+# A repository that distributes a plugin declares its version twice: in the CHANGELOG,
 # written by humans, and in the manifest, read by the machine that installs it. As for the
 # CHANGELOG the question is about the commit, not the repository type. Here it is asked in staging, where the
 # fix does not need a person yet: the number is written in the worktree and the release carries it
 # in by itself. In production, if the manifest lags behind, the only thing still possible is to call
-# someone — and the two times it happened the tag was already pushed.
+# someone — and by then the tag is already pushed.
 manifest_present() {
   local ref="$1" cwd="${2:-$(pwd)}"
   git -C "$cwd" cat-file -e "$ref:.claude-plugin/plugin.json" 2>/dev/null
@@ -292,7 +296,7 @@ manifest_present() {
 # A fallback, not a parser: it reads a HAND-WRITTEN, formatted manifest, the only form in which this
 # file really exists. Outside that form — minified JSON on a single line — it does not guess: it
 # prints nothing, and the caller stops. Better to stop a sound release than to publish one with the
-# wrong version, which is the defect all this comes from (CYSK-31).
+# wrong version, which is the defect all this comes from.
 #
 # Brace depth is counted because `"version"` can also appear inside a nested object: only the
 # top-level one is accepted, the same one `jq -r .version` would return.
@@ -325,7 +329,7 @@ manifest_version() {
 }
 
 # manifest_body_version BODY — the version a manifest text declares (exit 1 if there is none).
-# Same reading as manifest_version, for a file that is not at a commit yet (the worktree's, CYSK-40).
+# Same reading as manifest_version, for a file that is not at a commit yet (the worktree's).
 manifest_body_version() {
   local body="$1" version
   if command -v jq >/dev/null 2>&1; then

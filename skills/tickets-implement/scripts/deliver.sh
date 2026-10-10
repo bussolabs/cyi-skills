@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# deliver.sh — uniform delivery for human review. Ported from the automator's deliver.ts (CYAU-24).
+# deliver.sh — uniform delivery for human review, the same delivery the CloseYourIt agent host performs.
 #
 # Pushes the deliverable branch (ONLY ticket/*, never force), opens/reuses a DRAFT PR non-interactively,
 # and links ticket <-> PR. NEVER merges, and NEVER moves the ticket status: that is the server's,
-# when it registers the delivery (CYSK-2).
+# when it registers the delivery.
 #
 # Usage:
 #   deliver.sh --ticket CODE --branch ticket/CODE --project KEY --gate-passed \
@@ -56,12 +56,12 @@ fi
 # whole delivery for a branch that was in fact published. The worktree is disposable: tracking
 # information buys us nothing here.
 #
-# CYSK-40 — `origin`, written here, not a `--remote` flag: nothing ever passed one, and a flag is a
+# `origin`, written here, not a `--remote` flag: nothing ever passed one, and a flag is a
 # way for a ticket written on purpose to send the private branch to a server that is not ours.
 git -C "$CWD" push origin "$BRANCH" || die 1 "git push failed"
 
 # 2. Reuse an open PR for this branch->base, or create one (non-interactive). It MUST remain draft:
-# Automator promotes it only after the remote CI and the independent cross-review pass on the same SHA.
+# the CloseYourIt agent host promotes it only after the remote CI and the independent cross-review pass on the same SHA.
 PR_URL="$( ( cd "$CWD" && gh pr list --head "$BRANCH" --base "$BASE" --state open --json url --jq '.[0].url // ""' ) )" || die 1 "gh pr list failed"
 PR_CREATED="false"
 if [ -z "$PR_URL" ]; then
@@ -75,7 +75,7 @@ else
 fi
 [ -n "$PR_URL" ] || die 1 "no PR URL"
 
-# Attest the hand-off facts locally. This is NOT the CI verdict (Automator owns that); it only prevents a
+# Attest the hand-off facts locally. This is NOT the CI verdict (the CloseYourIt agent host owns that); it only prevents a
 # malformed/repointed PR from entering the result envelope.
 PR_INFO="$( ( cd "$CWD" && gh pr view "$PR_URL" --json url,headRefName,headRefOid,isDraft ) )" || die 1 "gh pr view failed"
 printf '%s' "$PR_INFO" | jq -e --arg u "$PR_URL" --arg b "$BRANCH" '.url == $u and .headRefName == $b and .isDraft == true' >/dev/null || die 1 "PR identity is not the expected draft branch"
@@ -89,8 +89,8 @@ if ! "$CYI" tickets comments "$TICKET" -p "$PROJECT" --json 2>/dev/null | jq -e 
   "$CYI" tickets comment "$TICKET" -p "$PROJECT" --body "PR aperta per la review: $PR_URL" || die 1 "cyi tickets comment failed"
 fi
 
-# CYSK-2 — no step 4. The ticket status is written by the server when it registers the delivery
-# (closeyourit-rails, apply_autopilot!, also for `already-delivered`), and it is written tolerating
+# No step 4. The ticket status is written by the CloseYourIt server when it registers the delivery
+# (also for `already-delivered`), and it is written tolerating
 # several review statuses. Moving it from here too meant two owners for the same field: when the
 # final report was discarded, the ticket already showed «Da revisionare» with nothing to review.
 # And to move it, the organization's review status had to be guessed first, demanding exactly one:

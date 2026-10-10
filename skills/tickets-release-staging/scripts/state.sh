@@ -23,10 +23,10 @@ done
 [ -n "$KEY" ] || KEY="$(project_key "$CODE")"
 
 BRANCH="ticket/$CODE"
-# CYSK-4 — not «what type of repository is this» but «where does a prerelease tag go, here»: deploy, beta or none.
+# Not «what type of repository is this» but «where does a prerelease tag go, here»: deploy, beta or none.
 STAGING_CHANNEL="$(staging_channel "$CWD" 2>/dev/null || printf 'unknown')"
 LATEST_TAG="$(latest_semver_tag "$CWD" 2>/dev/null || printf '')"
-# CYSK-1 — `prApproved` says whether to go ahead, `prGate` says why. Both are needed:
+# `prApproved` says whether to go ahead, `prGate` says why. Both are needed:
 # «releasable» is true both when the checks are green and when they do not exist, and whoever reads
 # the report must be able to tell the two apart. The name `prApproved` stays: changing it would break
 # its readers, and the shortcut that made it lie is already gone inside the gate.
@@ -40,8 +40,8 @@ if [ -s "$CWD/CHANGELOG.md" ]; then
   CHANGELOG_VERSIONS="$(grep -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' "$CWD/CHANGELOG.md" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 5 | tr '\n' ' ')"
 fi
 
-# CYSK-4 — `stagingChannel` replaces `repoKind`: the useful question is not what type of repository it is,
+# `stagingChannel` replaces `repoKind`: the useful question is not what type of repository it is,
 # but where a prerelease tag goes HERE. The old name disappears on purpose: whoever read it concluded
-# «artifact = beta channel», which was true for one repository out of seven.
+# «artifact = beta channel», which is rarely true.
 printf '{"code":"%s","project":"%s","branch":"%s","stagingChannel":"%s","latestTag":"%s","prApproved":%s,"prGate":"%s","changelogVersions":"%s"}\n' \
   "$CODE" "$KEY" "$BRANCH" "$STAGING_CHANNEL" "$LATEST_TAG" "$PR_RELEASABLE" "$PR_GATE" "${CHANGELOG_VERSIONS% }"

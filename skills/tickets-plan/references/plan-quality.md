@@ -80,7 +80,7 @@ Emit exactly one final JSON object:
 ```json
 {
   "contract_version": 2,
-  "code": "CYRA-132",
+  "code": "ABC-12",
   "state": "submitted-for-approval",
   "decision_brief": "Chi approva legge in poche frasi cosa cambia e cosa rischia, senza aprire il codice. Il documento tecnico completo resta nella scheda a tutta pagina.",
   "decision_card": {
@@ -170,7 +170,7 @@ familiar", it is "I can point at the code that already does it".
 ```json
 {
   "contract_version": 2,
-  "code": "CYRA-132",
+  "code": "ABC-12",
   "state": "already-done",
   "already_done": {
     "summary": "Il gate dei duplicati alla creazione esiste già, con la pagina di confronto che il ticket chiedeva.",
@@ -196,7 +196,7 @@ Use this only when the plan genuinely cannot be produced from the available sour
 ```json
 {
   "contract_version": 2,
-  "code": "CYRA-132",
+  "code": "ABC-12",
   "state": "blocked",
   "failure": {
     "category": "invalid_plan",

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # release.sh — cut the STAGING release for a ticket. Ported to the real CloseYourIt mechanism:
-# staging = a PRERELEASE tag (vX.Y.Z-beta.N); for a Kamal repo that tag triggers the staging deploy,
-# for an artifact repo it publishes the beta channel. Merges the approved ticket branch into main
+# staging = a PRERELEASE tag (vX.Y.Z-beta.N); where the project deploys from CI that tag triggers the
+# staging deploy, where it declares a beta channel it publishes there. Merges the approved ticket branch into main
 # (reconciling origin), pushes main, then creates + pushes the prerelease tag.
 #
 # SAFETY: dry-run by DEFAULT — prints the plan and touches nothing. Pass --execute to act. Never
@@ -11,7 +11,7 @@
 #   release.sh --ticket CODE --branch ticket/CODE --project KEY --tag vX.Y.Z-beta.N \
 #     [--cwd DIR] [--base main] [--execute]
 # Exit: 0 ok/planned · 1 git/command failed · 2 bad input/guard · 3 red checks (a verdict: the
-#       work does not pass) · 4 unreadable checks (no verdict: retry, CYSK-1).
+#       work does not pass) · 4 unreadable checks (no verdict: retry).
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/lib.sh"
@@ -32,13 +32,13 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-# CYSK-3 — `printf %b`, not `echo`: `echo` does not interpret `\n`, so every message written on several
+# `printf %b`, not `echo`: `echo` does not interpret `\n`, so every message written on several
 # lines came out squashed onto one with the `\n` printed literally. Those are exactly the messages that
 # must explain what is missing and how to write it — the part the reader needs to fix things.
 die() { printf '%b\n' "release: $2" >&2; exit "$1"; }
 run() { if [ "$EXECUTE" = "true" ]; then "$@" || die 1 "command failed: $*"; else echo "[dry-run] $*"; fi; }
 
-# CYSK-40 — the release lands on `main` and nowhere else. `--base` stays for compatibility, but any
+# The release lands on `main` and nowhere else. `--base` stays for compatibility, but any
 # other value is refused before anything is read from origin: a branch nobody reviews must not
 # become the base of a merge and a tag.
 [ "$BASE" = "main" ] || die 2 "--base must be main, got \"$BASE\": the release is cut on main and nowhere else"
@@ -46,7 +46,7 @@ run() { if [ "$EXECUTE" = "true" ]; then "$@" || die 1 "command failed: $*"; els
 # The files a release carries along from the worktree. Not "whatever the agent touched": these two
 # and nothing else, because they are the only ones whose content IS the release.
 #
-# CYSK-31 — the manifest joined this list after two releases published empty. The version
+# The manifest is on this list because without it releases publish empty. The version
 # number reaches only the release phases, and the release phases could write only the
 # CHANGELOG: the manifest stayed out of the sealed commit, so it lagged behind by construction, and
 # the manifest-vs-tag comparison stopped publishing with the tag already pushed. Carrying it here is what
@@ -56,7 +56,7 @@ RELEASE_FILES=(CHANGELOG.md .claude-plugin/plugin.json)
 # fold_release_files BASE_COMMIT MESSAGE — echo a commit on top of BASE_COMMIT carrying the release
 # files written in the worktree, or echo BASE_COMMIT unchanged when there is nothing to carry.
 #
-# A Kamal repo cannot reach production without a `## [X.Y.Z]` entry: CI's check-changelog reads it on the
+# A repository whose CI checks the changelog cannot reach production without a `## [X.Y.Z]` entry: CI reads it on the
 # very commit the stable tag points at. The skill is told to make sure that entry exists, but until now it
 # had no way to land it — the guardrails give the agent no Git at all, so a CHANGELOG.md edited in the
 # worktree simply stayed there and production stopped two phases later, on a gate nobody could satisfy.
@@ -66,14 +66,14 @@ RELEASE_FILES=(CHANGELOG.md .claude-plugin/plugin.json)
 # touched) and a commit written straight into the object database. Only the files listed above are taken
 # — whatever else may be lying around the worktree is not part of a release.
 #
-# CYSK-35 — the worktree is NOT the truth about these files. It is born when the ticket is born and never
+# The worktree is NOT the truth about these files. It is born when the ticket is born and never
 # moves again, while the base branch moves on: every line written there afterwards (the notes of a version
 # released in the meantime) is missing from the worktree. Taking it as it is, is not a merge, it is an
-# overwrite — and on 2026-09-02 release v0.140.0-beta.1 deleted from the base branch the whole 0.139.0
-# section, nine already published entries that the product shows to users. Hence the three-way merge: the
+# overwrite — it once deleted from the base branch a whole version section of already published entries
+# that the product shows to users. Hence the three-way merge: the
 # version at the point where the branch split off is looked at too, and the SUM of both works is carried.
 # Where both hands wrote on the same lines there is no guessing: the release stops and says so.
-# CYSK-40 — the manifest is NOT merged, and never taken from the worktree: it is the file every host
+# The manifest is NOT merged, and never taken from the worktree: it is the file every host
 # clones and executes (hooks, skills, author), and a ticket branch may carry whatever it likes in it.
 # The only thing the worktree is allowed to say about it is the version number: the manifest of the
 # base branch is rewritten with that number, line by line, and nothing else moves.
@@ -101,7 +101,7 @@ manifest_with_version() {
 # On a CHANGELOG the two hands almost always write in different places — a new section on top, the
 # ticket's entries below — so the normal case merges by itself; a real conflict stays rare and,
 # when it happens, asks for a person instead of choosing silently.
-# fold_changelog_insertions FILE DIR — LAB-172: two releases minutes apart both add a version section at the
+# fold_changelog_insertions FILE DIR — two releases minutes apart both add a version section at the
 # top of CHANGELOG.md. Every conflicting hunk is then a pure insertion (its ancestor part is empty): keeping
 # both sides loses nothing, and the version numbers give the order. Accepted only for CHANGELOG.md, only when
 # nothing was removed on either side, and only when the merged `## [X.Y.Z]` headings stay strictly
@@ -114,9 +114,9 @@ fold_changelog_insertions() {
   # between ||||||| and ======= is a line one side removed or rewrote.
   awk '/^\|\|\|\|\|\|\| /{a=1;next} /^=======$/{a=0} a{bad=1} END{exit bad}' "$dir/diff3" || return 1
   git merge-file --union "$dir/ours" "$dir/ancestor" "$dir/theirs" >/dev/null 2>&1 || return 1
-  # LAB-194: git 2.43 moves the blank line both inserted sections end with out of the conflict, so the
+  # git 2.43 moves the blank line both inserted sections end with out of the conflict, so the
   # union glues the second `## ` heading to the first section's last line. Put it back; the byte-for-byte
-  # checks below still refuse anything else that moved. CYAU-254: only the new headings and the newest
+  # checks below still refuse anything else that moved. Only the new headings and the newest
   # published one get it, an old heading published without a blank line stays as it is.
   local merged_list ancestor_list added leading spaced
   ancestor_list="$(fold_section_versions "$dir/ancestor")"
@@ -207,7 +207,7 @@ fold_release_files() {
     [ -n "$ancestor" ] && ancestor_blob="$(git -C "$CWD" rev-parse --quiet --verify "$ancestor:$file" 2>/dev/null || true)"
 
     if [ "$file" = ".claude-plugin/plugin.json" ]; then
-      # CYSK-40 — see manifest_with_version: base manifest + worktree version number, nothing else.
+      # See manifest_with_version: base manifest + worktree version number, nothing else.
       # No manifest on the base means nothing to version: a new one is not born from a ticket branch.
       [ -n "$tree_blob" ] || { echo "cyi:tickets-release-staging: $file non esiste su $base: dal worktree non entra" >&2; continue; }
       wt_version="$(manifest_body_version "$(cat "$CWD/$file")" || true)"
@@ -252,7 +252,7 @@ fold_release_files() {
 [ -n "$TICKET" ] && [ -n "$BRANCH" ] && [ -n "$PROJECT" ] || die 2 "missing --ticket/--branch/--project"
 case "$BRANCH" in ticket/*) : ;; *) die 2 "branch must be ticket/<code>, got \"$BRANCH\"" ;; esac
 
-# CYSK-5 — the EXACT version of the approved code. Mandatory: without it, this script has no way to
+# The EXACT version of the approved code. Mandatory: without it, this script has no way to
 # know what was looked at, and would merge «the branch» — that is, whatever sits on it right now.
 #
 # Between approval and release minutes or hours pass, and in that window the branch can move:
@@ -268,7 +268,7 @@ case "$HEAD_SHA" in
 esac
 [ "${#HEAD_SHA}" -eq 40 ] || die 2 "--head-sha deve avere 40 caratteri, ne ha ${#HEAD_SHA}: un abbreviato non identifica niente"
 
-# CYSK-4 — where no staging channel exists no tag is created, so demanding a number
+# Where no staging channel exists no tag is created, so demanding a number
 # would mean having one invented that will never be used.
 GUARD_CHANNEL="$(staging_channel "$CWD" 2>/dev/null || printf 'none')"
 if [ "$GUARD_CHANNEL" = "none" ]; then
@@ -279,7 +279,7 @@ else
   is_prerelease_tag "$TAG" || die 2 "staging needs a PRERELEASE tag (vX.Y.Z-<suffix>), got \"$TAG\" — use cyi:tickets-release-production for a stable tag"
 fi
 
-# CYSK-6 — the fetch does NOT go through `run`: in dry-run `run` prints and does not execute, so the
+# The fetch does NOT go through `run`: in dry-run `run` prints and does not execute, so the
 # dry-run decided on a stale copy of the project and could say something different from the real
 # execution — while the reader trusts the former. Reading is not mutating: always read.
 git -C "$CWD" fetch origin --tags --quiet || die 4 "non sono riuscito ad aggiornarmi da origin: si riprova piu' tardi."
@@ -289,12 +289,12 @@ git -C "$CWD" fetch origin --tags --quiet || die 4 "non sono riuscito ad aggiorn
 # when `~/.gitconfig` carries them and is perfectly readable — verified on a host where the very same
 # `git var GIT_COMMITTER_IDENT` answers outside the sandbox and fails inside it. The environment
 # variables are not affected by whatever makes config resolution fail there, and they are the right
-# answer anyway: this commit is authored by the automation, so the automation says who it is instead of
+# answer anyway: this commit is authored by the CloseYourIt agent host, so it says who it is instead of
 # borrowing the identity of whoever happens to own the machine. An identity already provided by the
 # caller always wins.
 if ! git -C "$CWD" var GIT_COMMITTER_IDENT >/dev/null 2>&1; then
-  GIT_AUTHOR_NAME="${GIT_AUTHOR_NAME:-closeyourit-automator}"
-  GIT_AUTHOR_EMAIL="${GIT_AUTHOR_EMAIL:-automator@closeyour.it}"
+  GIT_AUTHOR_NAME="${GIT_AUTHOR_NAME:-CloseYourIt}"
+  GIT_AUTHOR_EMAIL="${GIT_AUTHOR_EMAIL:-noreply@closeyour.it}"
   GIT_COMMITTER_NAME="${GIT_COMMITTER_NAME:-$GIT_AUTHOR_NAME}"
   GIT_COMMITTER_EMAIL="${GIT_COMMITTER_EMAIL:-$GIT_AUTHOR_EMAIL}"
   export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
@@ -316,7 +316,7 @@ fi
 CHANGELOG_VERSION="${TAG#v}"
 CHANGELOG_VERSION="${CHANGELOG_VERSION%%-*}"
 
-# CYSK-3 — CHANGELOG gate on the commit about to be published, AFTER the fold (which may have
+# CHANGELOG gate on the commit about to be published, AFTER the fold (which may have
 # just carried it in) and BEFORE any push and the tag: the last moment when nothing irreversible
 # has happened. Here the fix does not need a person yet — the line can be
 # written in the worktree and the fold carries it in by itself — while in production, if it is missing,
@@ -331,7 +331,7 @@ changelog_gate() {
   die 3 "CHANGELOG.md at $ref has no '## [$CHANGELOG_VERSION]' entry.\n  Nothing has been pushed or tagged: this stops before the irreversible part.\n  In the worktree CHANGELOG.md, move the lines under '## [Unreleased]' into a new section (the release folds it in by itself), at the start of a line:\n\n    ## [$CHANGELOG_VERSION] - YYYY-MM-DD\n    - <what changed, for whoever uses the product>\n\n  then re-run. Production requires this exact heading on the sealed commit and cannot add it later."
 }
 
-# CYSK-31 — the package manifest, when the commit carries one, must already declare the number
+# The package manifest, when the commit carries one, must already declare the number
 # being published: it is what the installing machine reads, and the publishing workflow
 # refuses a tag that does not match it. The question is asked HERE, after the fold and before any push,
 # because here the fix does not need a person yet: the line is written in the worktree and the
@@ -348,7 +348,7 @@ manifest_gate() {
   die 3 "il manifesto .claude-plugin/plugin.json su $ref dichiara \"${declared:-nessuna versione leggibile}\", non $CHANGELOG_VERSION.\n  Niente e' stato spinto ne' taggato: ci si ferma prima della parte irreversibile.\n  Scrivi il numero nel worktree, nel campo \"version\" del manifesto (il rilascio lo porta dentro da se'):\n\n    \"version\": \"$CHANGELOG_VERSION\"\n\n  poi ripeti. Senza, il tag esce lo stesso e non pubblica niente: chi installa il pacchetto resta alla\n  versione precedente, e nessuno se ne accorge finche' non manca una funzione."
 }
 
-# CYSK-6 — «is this ticket's code already in?». Asked about the APPROVED SHA, not the branch:
+# «Is this ticket's code already in?». Asked about the APPROVED SHA, not the branch:
 # the branch may have moved afterwards, and then the answer would be about other code.
 if git -C "$CWD" merge-base --is-ancestor "$HEAD_SHA" "origin/$BASE" 2>/dev/null; then
   # The ANCHOR: the point where this work REALLY entered the main line. It is the one
@@ -365,7 +365,7 @@ if git -C "$CWD" merge-base --is-ancestor "$HEAD_SHA" "origin/$BASE" 2>/dev/null
   # reproduced: A ships 1.4.0, B ships 1.5.0, A is redone and A's ticket got 1.5.0. That number
   # was then passed to the real release, and production shipped B's work with A's ticket.
   DONE_TAG="$(git -C "$CWD" tag --points-at "$ANCHOR" --list 'v*-*' --sort=-v:refname 2>/dev/null | head -1)"
-  # CYSK-34 — the number can also sit on a DESCENDANT of the anchor inside $BASE: on the first run the
+  # The number can also sit on a DESCENDANT of the anchor inside $BASE: on the first run the
   # CHANGELOG commit entered after the entry point and the tag went on top of it. Looking for it only
   # on the anchor made it look missing, and the retry cut a second number for the same
   # work: two prerelease tags, two staging releases. Only a number of the SAME version
@@ -397,7 +397,7 @@ if git -C "$CWD" merge-base --is-ancestor "$HEAD_SHA" "origin/$BASE" 2>/dev/null
       DONE_COMMIT="$WITH_LOG"
     fi
 
-    # CYSK-4 — where no staging channel exists nothing is cut: inventing a number here
+    # Where no staging channel exists nothing is cut: inventing a number here
     # would mean writing on the ticket a release nobody ever made.
     TAGGED_COMMIT="$( [ -n "$DONE_TAG" ] && git -C "$CWD" rev-parse "$DONE_TAG^{commit}" 2>/dev/null || printf '' )"
     if [ "$GUARD_CHANNEL" != "none" ] && { [ -z "$DONE_TAG" ] || [ "$DONE_COMMIT" != "$TAGGED_COMMIT" ]; }; then
@@ -431,7 +431,7 @@ if git -C "$CWD" merge-base --is-ancestor "$HEAD_SHA" "origin/$BASE" 2>/dev/null
   exit 0
 fi
 
-# CYSK-1 — four outcomes, three behaviours. The human stop is upstream (autopilot_approved_at):
+# Four outcomes, three behaviours. The human stop is upstream (autopilot_approved_at):
 # here there is only the gate a person cannot verify by eye.
 GATE="$(pr_gate "$BRANCH" "$CWD")"
 case "$GATE" in
@@ -447,13 +447,13 @@ case "$GATE" in
     echo "cyi:tickets-release-staging: ATTENZIONE — nessun controllo automatico ha verificato questo codice (questo repository non ne ha). Si rilascia, ma non e' verde."
     ;;
   merged)
-    # CYSK-34 — already merged and not caught by the «already released» branch above: the approved code
+    # Already merged and not caught by the «already released» branch above: the approved code
     # is not the last one in, or GitHub and the local copy disagree. Never merge twice.
     die 3 "la proposta $BRANCH risulta gia' unita su GitHub ma il commit approvato $HEAD_SHA non e' dentro origin/$BASE: non unisco una seconda volta.\n  Cosa guardare: gh pr view $BRANCH --json state,mergeCommit"
     ;;
 esac
 
-# CYSK-5 — is the code I am about to merge still the one that was approved?
+# Is the code I am about to merge still the one that was approved?
 #
 # Ask GITHUB, not the copy on disk: that one is never realigned — the local branch is born
 # once and from then on only this machine moves it, never the fixes arriving from the site — so
@@ -481,7 +481,7 @@ esac
 # 1. Reconcile origin/main (concurrent tickets push main).
 #
 # NO WORKING TREE IS TOUCHED — and that is the whole point. The obvious `git checkout main` cannot work
-# in this layout: the automator keeps a reference clone (repositories/<owner>/<repo>) with `main` checked
+# in this layout: the CloseYourIt agent host keeps a reference clone (repositories/<owner>/<repo>) with `main` checked
 # out and a per-ticket worktree pinned to `ticket/<CODE>`, and git refuses to check out one branch in two
 # worktrees. Detaching on origin/main in the ticket worktree looked like the way out, but it is not: the
 # sandbox binds READ-ONLY every path whose name is `config` — meant for `.git/config` and `.gitconfig`,
@@ -503,8 +503,8 @@ esac
 #    because nothing was ever applied anywhere.
 MERGE=""
 if [ "$EXECUTE" = "true" ]; then
-  # CYSK-5 — merge THE APPROVED VERSION, not «the branch». They are two different things every time the
-  # branch moved after approval, and that is exactly the case this ticket closes.
+  # Merge THE APPROVED VERSION, not «the branch». They are two different things every time the
+  # branch moved after approval, and that is exactly the case this guards against.
   #
   # The copy on disk may not have that commit: we just read the tip from GitHub, not from
   # here. If it is missing, fetch it with a targeted fetch — not a generic fetch, which would bring
@@ -516,7 +516,7 @@ if [ "$EXECUTE" = "true" ]; then
   fi
 
   # The base as it was before the merge: after the push origin/$BASE is the merge itself, and the evidence
-  # diffed against it came out empty (CYRA-877).
+  # diffed against it came out empty.
   BASE_BEFORE="$(git -C "$CWD" rev-parse "origin/$BASE")"
   TREE="$(git -C "$CWD" merge-tree --write-tree "origin/$BASE" "$HEAD_SHA")" \
     || die 1 "merge conflict on $BRANCH into $BASE — resolve manually, not forcing"
@@ -557,7 +557,7 @@ else
   run git -C "$CWD" push origin "$TAG"
 fi
 
-# 4b. The staging check. CYSK-4 — the procedure NO LONGER declares «tested»: it goes and looks at the check
+# 4b. The staging check. The procedure NO LONGER declares «tested»: it goes and looks at the check
 #     started on this code and reports what it saw. Only on a real execution: in dry-run there is no pushed
 #     commit a check could have started on, and looking at another one would tell about work
 #     that is not this one.
@@ -568,7 +568,7 @@ if [ "$EXECUTE" = "true" ]; then
   case "$PROOF_STATUS" in
     0) : ;;
     3) die 3 "il controllo automatico su questo codice non e' passato: ${PROOF:-nessun dettaglio}.\n  La lavorazione si ferma e chiede a una persona: il codice e' unito, il rilascio no." ;;
-    # CYSK-34 — the check started NOW, on the tag just pushed: looking at it right away almost always
+    # The check started NOW, on the tag just pushed: looking at it right away almost always
     # finds it running, and exiting 4 here made the session close with «retry later» after the
     # release had already been made — the first run never concluded, and the retry started over.
     # The release is done: say what was seen and conclude. Watching the outcome is up to the

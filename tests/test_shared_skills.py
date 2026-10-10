@@ -9,6 +9,9 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
+HOME = pathlib.Path.home()
+# A literal home directory of any user, on macOS or Linux, at the start of a path.
+HOME_DIR_PATH = re.compile(r"(?<![\w.~$-])/(?:home|Users)/[A-Za-z][\w.-]*/")
 
 SECRET_PATTERNS = [
     (re.compile(r"\bcyi_(u|a|ah|p)_[A-Za-z0-9]{8,}"), "CloseYourIt token"),
@@ -21,7 +24,8 @@ SECRET_PATTERNS = [
 
 
 def published_skills():
-    return sorted(p for p in SKILLS.iterdir() if p.is_dir())
+    # `shared/` holds resources the skills use; it is not a skill.
+    return sorted(p for p in SKILLS.iterdir() if p.is_dir() and p.name != "shared")
 
 
 class SharedSkillsTest(unittest.TestCase):
@@ -72,8 +76,8 @@ class SkillStandardsTest(unittest.TestCase):
                     continue
                 text = path.read_text(errors="ignore")
                 with self.subTest(file=str(path.relative_to(ROOT))):
-                    self.assertNotIn("Lavoro/Github", text, "use $CLOSEYOURIT_REPOS_ROOT: no fallback path for whoever gets the skills")
-                    self.assertNotIn("/Users/", text)
+                    self.assertNotIn(str(HOME) + "/", text, "use $CLOSEYOURIT_REPOS_ROOT: no fallback path for whoever gets the skills")
+                    self.assertIsNone(HOME_DIR_PATH.search(text), "an absolute path into a home directory belongs to one machine")
 
     def test_standard_section_names(self):
         for skill in published_skills():

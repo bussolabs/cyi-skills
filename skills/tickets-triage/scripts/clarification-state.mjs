@@ -2,11 +2,11 @@
 // clarification-state.mjs — deterministic clarification gate for the triage skill.
 //
 // This script only READS. Composing the comment with the questions used to live here
-// (`compose-questions`/`compose-escalation`) and was removed with CYAU-109: the skill can no
+// (`compose-questions`/`compose-escalation`) and was removed: the skill can no
 // longer post — the body is free text and the guardrails refuse every command containing it —
-// so the comment is written by the server when the result is delivered (CYRA-215).
+// so the comment is written by the server when the result is delivered.
 //
-// CYSK-36 — the clarification cycle state has ONE source: the clarifications endpoint, read here
+// The clarification cycle state has ONE source: the clarifications endpoint, read here
 // through `cyi tickets clarifications --json` (contract `agent-clarification/v1`). The second
 // path — re-parsing the waiting-for-answer marker (an HTML comment ending in `:v1`) from the comment text — no
 // longer exists. It was the fallback for machines with the old CLI, and that is exactly where it does
@@ -25,9 +25,9 @@ import {execFileSync} from 'node:child_process'
 
 const DEFAULT_LIMIT = 2
 
-// CYSK-33 — the states the `agent-clarification/v1` contract allows in the system's answer.
+// The states the `agent-clarification/v1` contract allows in the system's answer.
 // `unreadable` is NOT here: it is not a system state, it is the way of saying «it could not be
-// read» (CYRA-628).
+// read».
 //
 // The list stays written here because this script runs inside a headless session, invoked by
 // absolute path, and must not depend on a file outside the skill to decide whether a ticket is
@@ -42,7 +42,7 @@ function fail(message) {
 }
 
 /**
- * CYSK-36 — «unreadable» stays a valid answer on stdout (the gate turns it into waiting),
+ * «Unreadable» stays a valid answer on stdout (the gate turns it into waiting),
  * but the reason is not lost: it goes to stderr, where whoever reads the logs tells a CLI to update
  * from an endpoint answering badly. Before, the missing-command branch fell back silently.
  */
@@ -51,14 +51,14 @@ function unreadable(reason) {
   return {outcome: 'unreadable'}
 }
 
-// ── CYRA-628 ─────────────────────────────────────────────────────────────────────────────────────
+// ── The state comes from the system ──────────────────────────────────────────────────────────────
 //
 // The SYSTEM knows the state, and it is the only one that really knows it. Reading it from the
 // discussion meant guessing it: it was enough for the system itself to write any line — «report
 // updated to version 2» — for it to be mistaken for a reply and the ticket to restart
 // without anyone having replied. Meanwhile the store kept saying «waiting».
 //
-// CYSK-36 — there is no fallback any more, not even when the command is missing altogether. A machine
+// There is no fallback any more, not even when the command is missing altogether. A machine
 // with the old CLI is not a machine that knows the state: it is a machine that does not, and now it
 // says so. Any failure — transport, broken JSON, missing command — comes out as «state unreadable»,
 // which counts as waiting and never as «workable»; the real reason ends up on stderr, for whoever
@@ -71,12 +71,12 @@ function stateFromSystem(ticket, project) {
     })
     const payload = JSON.parse(raw)
     const data = payload?.data ?? payload
-    // CYSK-33 — a state the contract does not allow does not become a state. Before, being a string
+    // A state the contract does not allow does not become a state. Before, being a string
     // was enough: an unknown `state` — a server typo, a newer version of the
     // endpoint, an answer from another command — was recognized by no branch of the
     // gate and ended up on `proceed`, i.e. a green light on a ticket that might be on hold. The
-    // automator's twin copy already discarded it (`parseSystemClarificationState`): here parity had
-    // been lost silently, and that is the defect this ticket closes.
+    // CloseYourIt agent host's own copy of this check already discarded it: here parity had
+    // been lost silently, and that is the defect this guards against.
     if (typeof data?.state !== 'string' || !CONTRACT_STATES.includes(data.state))
       return unreadable(`state outside the contract: ${JSON.stringify(data?.state)}`)
 
@@ -116,7 +116,7 @@ function decideClarification(status, needsDecision, limit) {
   if (!Number.isInteger(limit) || limit < 1) fail(`invalid limit: "${limit}" (expected integer >= 1)`)
   const cycles = status.cycles
 
-  // CYRA-628 — it was not possible to look. No guessing and no declaring «all
+  // It was not possible to look. No guessing and no declaring «all
   // fine»: the ticket stays where it is, the slot is freed and it is retried later. Never `proceed`,
   // which would send a machine to work a ticket that is waiting for a reply.
   if (status.state === 'unreadable') {
@@ -188,9 +188,9 @@ function main() {
   const args = parseArgs(rest)
   const print = (obj) => process.stdout.write(JSON.stringify(obj) + '\n')
 
-  // CYSK-36 — the state is asked of the system, full stop. Ticket and project no longer have a fallback
+  // The state is asked of the system, full stop. Ticket and project no longer have a fallback
   // behind them: if they are missing there is nothing to read, and inventing a state is exactly the
-  // defect this ticket closes. Stop plainly, with exit code 2 and without printing
+  // defect this guards against. Stop plainly, with exit code 2 and without printing
   // anything on stdout — a refusal must never look like a state that was read.
   const askSystem = () => {
     if (!args.ticket || !args.project) {

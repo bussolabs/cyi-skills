@@ -1,25 +1,27 @@
 #!/usr/bin/env node
 // gate.mjs — deterministic quality-gate runner + verdict for the cyi:tickets-implement skill.
 //
-// Ported from the automator's quality-gate.ts (CYAU-23). The skill reads `.closeyourit/quality-gate.yml`
+// The same gate the CloseYourIt agent host runs. The skill reads `.closeyourit/quality-gate.yml`
 // (plain text) and drives this script per check; the script owns the DETERMINISM: run a check under a
 // timeout in its own process group, and compute the verdict (the gate PASSES iff every REQUIRED check
 // passed). Output never carries secrets: child stdout/stderr are drained and discarded.
 //
 // Usage:
-//   gate.mjs run --stage <stage> --required <true|false> --timeout <sec> [--runner "mise exec --"]
+//   gate.mjs run --stage <stage> --required <true|false> --timeout <sec> [--runner "<wrapper> <args>"]
 //                (--command-file FILE | -- <command...>)
 //     -> runs `<runner> sh -c "<command>"`, prints one JSON record {stage,required,status,exitCode,durationMs}
+//     The runner is `--runner` when given, else CLOSEYOURIT_GATE_RUNNER, else none (the command runs
+//     directly). Exit 2 without a record when the runner cannot run inside the sandbox: the check did not run.
 //   gate.mjs evaluate            (reads a JSON array of records from stdin)
 //     -> prints the verdict {passed,total,passedCount,skipped,failedRequired,failedAdvisory,reasons}
 
-import {spawn} from 'node:child_process'
-import {gateSandbox} from './gate-sandbox.mjs'
+import {spawn, spawnSync} from 'node:child_process'
+import {gateSandbox, resolveRunner} from './gate-sandbox.mjs'
 import {readFileSync} from 'node:fs'
 
 const STAGES = ['setup', 'unit', 'integration', 'lint', 'typecheck', 'security', 'full']
-const DEFAULT_RUNNER = ['mise', 'exec', '--']
 const KILL_GRACE_MS = 5000
+const RUNNER_PROBE_TIMEOUT_MS = 10000
 
 function fail(message) {
   process.stderr.write(`gate: ${message}\n`)
@@ -53,6 +55,19 @@ function readCommandFile(file) {
   const command = raw.trim()
   if (!command) fail(`--command-file is empty: "${file}"`)
   return command
+}
+
+/**
+ * A runner that cannot start inside the sandbox would make every check look failed although none ran.
+ * Probe it first and stop without a record: the skill reports a gate that could not run, not a red one.
+ */
+function assertRunnerRuns(runner) {
+  if (!runner.length) return
+  const [bin] = runner
+  if (!/^[\w./+-]+$/.test(bin)) fail(`the gate runner cannot run in the sandbox: "${bin}" (the check did not run)`)
+  const probe = gateSandbox(`command -v ${bin}`, [])
+  const result = spawnSync(probe.cmd, probe.args, {env: probe.env, stdio: 'ignore', timeout: RUNNER_PROBE_TIMEOUT_MS})
+  if (result.status !== 0) fail(`the gate runner cannot run in the sandbox: "${bin}" (the check did not run)`)
 }
 
 /** Run one check in its own process group under a timeout. Resolves {status,exitCode,durationMs}. */
@@ -146,9 +161,8 @@ async function main() {
     if (!command) fail('missing command: pass it after -- or via --command-file')
     const timeoutSec = Number(args.timeout || 300)
     if (!Number.isInteger(timeoutSec) || timeoutSec < 1 || timeoutSec > 3600) fail(`invalid timeout: "${args.timeout}"`)
-    const runner = args.runner === undefined
-      ? DEFAULT_RUNNER
-      : args.runner.trim() === '' ? [] : args.runner.trim().split(/\s+/)
+    const runner = resolveRunner(args.runner, process.env)
+    assertRunnerRuns(runner)
     const required = args.required !== 'false'
     const outcome = await runCheck({runner, command, timeoutSec})
     return print({stage, required, ...outcome})

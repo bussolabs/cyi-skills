@@ -1,7 +1,7 @@
 # Ticket classification reference
 
 Guidance for classifying a CloseYourIt ticket into **area**, **capabilities** and **risk**, with
-explainable reasons. This encodes the deterministic heuristic the automator used (`classify.ts`),
+explainable reasons. This encodes the deterministic heuristic the CloseYourIt agent host uses,
 but you apply it with semantic judgement over the full ticket text (title + description + technical
 analysis + labels). When keywords and meaning disagree, prefer meaning — and always record short
 `reasons`. Bias toward flagging **more** risk, never less: an extra human approval is cheap, an
@@ -38,7 +38,7 @@ Base capabilities from the area:
 
 Then add **cross-cutting** capabilities whenever their signals appear, regardless of area:
 - `database` — database, db, sql, query, migration, table, schema, column, orm, activerecord
-- `deployment` — deploy, kamal, pipeline, ci/cd, release, docker, kubernetes
+- `deployment` — deploy, deploy command, pipeline, ci/cd, release, docker, kubernetes
 - `security` — any security signal above
 - `testing` — any testing signal above
 - `performance` — any performance signal above
@@ -53,7 +53,7 @@ Area base risk:
 - `ui`, `backend`, `mixed`, `testing` → **low**
 
 Keyword risk:
-- **high** — production, kamal, migration, irreversible, breaking change, drop table, truncate,
+- **high** — production, deploy command, migration, irreversible, breaking change, drop table, truncate,
   delete from, data loss, sensitive data, gdpr, encryption, payment/stripe/billing, password,
   secret, credentials, token, authentication, authorization, vulnerability, sql injection, rollback
 - **medium** — refactor, architecture, performance, concurrency, race condition, integration,
@@ -66,13 +66,13 @@ Keyword risk:
 ## Output (structured, explainable)
 
 Emit exactly one JSON object, in a fenced `json` block, as the **last thing in the session** — not
-through a command. The automator reads the final message; anything written after the block, or in
+through a command. The CloseYourIt agent host reads the final message; anything written after the block, or in
 place of it, means the result is never delivered.
 
 ```json
 {
   "contract_version": 2,
-  "code": "CYRA-132",
+  "code": "ABC-12",
   "category": "backend",
   "capabilities": ["backend", "database"],
   "risk": "high",
@@ -99,7 +99,7 @@ could: a question ends with `?`, which guardrails reject on any command line.
 ```json
 {
   "contract_version": 2,
-  "code": "CYRA-132",
+  "code": "ABC-12",
   "category": "mixed",
   "capabilities": ["frontend", "backend"],
   "risk": "medium",

@@ -3,12 +3,12 @@
 #
 # Requires: cyi + gh authenticated, git. The push/PR/comment are side-effecting (delivery); the guards
 # below refuse anything outside the safe envelope BEFORE acting. Never reads token or credential files.
-# The ticket STATUS is not among them: the server writes it when it registers the delivery (CYSK-2).
+# The ticket STATUS is not among them: the server writes it when it registers the delivery.
 set -uo pipefail
 
 cyi_bin() { command -v cyi 2>/dev/null || echo "${HOME}/.local/bin/cyi"; }
 
-# project_key CODE — prefix before the first dash (CYRA-132 -> CYRA).
+# project_key CODE — prefix before the first dash (ABC-12 -> ABC).
 project_key() { printf '%s' "${1%%-*}"; }
 
 # ticket_json CODE KEY — full ticket JSON.
