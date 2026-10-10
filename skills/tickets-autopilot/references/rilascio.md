@@ -1,7 +1,7 @@
 # cyi:tickets-autopilot — Rilascio
 
 Da leggere solo quando l'utente ha autorizzato esplicitamente un rilascio, o quando l'heartbeat
-segnala che il lotto di rilascio è pieno. Le trappole vissute stanno in `gotchas.md` §Rilascio.
+segnala che il lotto di rilascio è pieno. Le trappole stanno in `gotchas.md` §Rilascio.
 
 - `scripts/release.sh <REPO_ABS> <vX.Y.Z> --check` prima, poi senza `--check`.
 - Il livello semver lo si sceglie leggendo `git log <ultimo-tag>..<base>` contro le regole di

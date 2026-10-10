@@ -47,7 +47,7 @@ const manifest = (version) => JSON.stringify({
 
 /** A real repository with one commit: the functions read the object database, not the working tree. */
 function repoWith(manifestContent) {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'cysk31-'))
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'manifest-gate-'))
   tempDirs.push(dir)
   const git = (...args) => execFileSync('git', ['-C', dir, ...args], {encoding: 'utf8'})
   git('init', '-q', '.')
@@ -80,7 +80,7 @@ function versionRead(lib, {dir, ref}) {
 
 /** The fallback alone, queried directly: it is the path used where `jq` is not installed. */
 function fallback(jsonText) {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'cysk31-fb-'))
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'manifest-gate-fb-'))
   tempDirs.push(dir)
   const file = path.join(dir, 'plugin.json')
   writeFileSync(file, jsonText)

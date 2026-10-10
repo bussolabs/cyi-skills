@@ -24,7 +24,7 @@ test.after(() => tempDirs.forEach((d) => rmSync(d, {recursive: true, force: true
 
 /** A real repository with its remote: bare + clone, a ticket branch with one commit on top. */
 function scenario() {
-  const base = mkdtempSync(path.join(os.tmpdir(), 'cysk5-'))
+  const base = mkdtempSync(path.join(os.tmpdir(), 'head-sha-'))
   tempDirs.push(base)
   const bare = path.join(base, 'origin.git')
   const dir = path.join(base, 'work')
@@ -47,7 +47,7 @@ function scenario() {
 
 /** Fake `gh`: `pr view` gives the desired tip, `pr checks` is green, `run list` is not needed. */
 function withGh({tip, prJson}) {
-  const bench = mkdtempSync(path.join(os.tmpdir(), 'cysk5-gh-'))
+  const bench = mkdtempSync(path.join(os.tmpdir(), 'head-sha-gh-'))
   tempDirs.push(bench)
   mkdirSync(path.join(bench, 'bin'), {recursive: true})
   // `gh pr view` is called TWICE with different fields: the gate asks for mergeable and the outcome

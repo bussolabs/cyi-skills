@@ -21,7 +21,8 @@ Prima di eseguire:
 - le regole di test del progetto
 
 Worktree: uno per ticket, fuori dal checkout principale, mai annidati; il driver li crea in
-`<repo>.worktrees/<CODE>` (sotto una cartella `apps/`, in `<progetto>-worktrees/<repo>/<CODE>`) sul
+`<repo>.worktrees/<CODE>` (se la cartella che contiene il repo sta sotto `apps/`, in
+`<cartella>-worktrees/<repo>/<CODE>` accanto al repo) sul
 branch `ticket/<CODE>`. Se il repository prescrive un'altra posizione, va detto prima di partire.
 
 Gli altri riferimenti si leggono solo quando servono: `references/configurazione.md` prima del

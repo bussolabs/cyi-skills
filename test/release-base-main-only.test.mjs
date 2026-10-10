@@ -16,7 +16,7 @@ const SHA = 'a'.repeat(40)
 
 // An empty directory, never this repository: the guard must answer before any fetch, and if it does
 // not, the script must find no origin to talk to.
-const EMPTY = mkdtempSync(path.join(os.tmpdir(), 'cysk40-base-'))
+const EMPTY = mkdtempSync(path.join(os.tmpdir(), 'base-main-'))
 test.after(() => rmSync(EMPTY, {recursive: true, force: true}))
 
 const SCRIPTS = [

@@ -40,7 +40,7 @@ const BASE_MANIFEST = `{
 
 /** A repository whose base branch carries the manifest, and a ticket worktree holding another one. */
 function repoWithManifest({worktree}) {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'cysk40-'))
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'manifest-version-'))
   tempDirs.push(dir)
   const git = (...args) => execFileSync('git', ['-C', dir, ...args], {encoding: 'utf8'})
   git('init', '-q', '-b', 'main', '.')

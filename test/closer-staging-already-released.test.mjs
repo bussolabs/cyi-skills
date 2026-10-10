@@ -34,7 +34,7 @@ function tmp(prefix) {
 
 /** A real remote (bare) and a working copy, with main already carrying a CHANGELOG. */
 function scenario() {
-  const base = tmp('cysk6-')
+  const base = tmp('already-released-')
   const bare = path.join(base, 'origin.git')
   const dir = path.join(base, 'work')
   execFileSync('git', ['init', '-q', '--bare', bare])
@@ -73,7 +73,7 @@ function ship(s, code, number, {fastForward = false} = {}) {
 
 /** Fake `gh` and `cyi`: not needed here, but they must not be the machine's real ones either. */
 function bench() {
-  const b = tmp('cysk6-bin-')
+  const b = tmp('already-released-bin-')
   mkdirSync(path.join(b, 'bin'), {recursive: true})
   for (const name of ['gh', 'cyi']) {
     const f = path.join(b, 'bin', name)

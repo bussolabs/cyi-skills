@@ -80,7 +80,7 @@ code_status(){ cyi tickets show "$1" -p "$2" 2>/dev/null | grep -i '^status' | a
 # Mutua esclusione server-side sul ticket, la STESSA che usano gli agent host: finché il driver
 # tiene il lease, nessun altro — altro autopilot, agente o persona — può prendere quel ticket.
 #
-# TTL corto + rinnovo, non un TTL lungo: se il Mac muore, il ticket torna libero in un'ora invece di
+# TTL corto + rinnovo, non un TTL lungo: se la macchina muore, il ticket torna libero in un'ora invece di
 # restare bloccato per l'intera durata dichiarata.
 AUTOPILOT_LEASE_TTL="${AUTOPILOT_LEASE_TTL:-3600}"
 AUTOPILOT_LEASE_RENEW_EVERY="${AUTOPILOT_LEASE_RENEW_EVERY:-1200}"

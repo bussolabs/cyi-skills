@@ -56,8 +56,8 @@ precise coordinates are in `files` and `sources`.
   code. Say what will change and what it enables, name the danger if there is one. Forbidden:
   file paths, class or table names, acronyms, HTTP codes, ticket codes. Test: someone who has
   never seen the repository must understand every word. Example:
-  «L'app di amministrazione potrà creare, correggere ed eliminare gli eventi, come oggi si fa dal
-  computer: date multiple, luogo, crew e biglietti in un solo salvataggio, evento già approvato.
+  «L'app di amministrazione potrà creare, correggere ed eliminare i prodotti, come oggi si fa dal
+  computer: prezzo, varianti, foto e disponibilità in un solo salvataggio, prodotto già pubblicato.
   Nessuna modifica all'app: il modulo c'è già, oggi il server risponde che la pagina non esiste.»
   Keep emitting it next to `decision_card`: older servers read only `decision_brief`.
 - `decision_card` (top level, NEVER inside `plan`): the card the approver reads in five seconds.
@@ -84,34 +84,34 @@ Emit exactly one final JSON object:
   "state": "submitted-for-approval",
   "decision_brief": "Chi approva legge in poche frasi cosa cambia e cosa rischia, senza aprire il codice. Il documento tecnico completo resta nella scheda a tutta pagina.",
   "decision_card": {
-    "headline": "Dal pannello si potranno vedere e cambiare le foto di un locale.",
+    "headline": "Dal pannello si potranno vedere e cambiare le foto di un prodotto.",
     "points": [
-      {"label": "Cosa cambia", "text": "La scheda del locale nel pannello mostra le foto e permette di sostituirle."},
-      {"label": "Perché", "text": "Oggi le foto si cambiano solo dal sito, e chi gestisce il locale deve chiedere aiuto."},
+      {"label": "Cosa cambia", "text": "La scheda del prodotto nel pannello mostra le foto e permette di sostituirle."},
+      {"label": "Perché", "text": "Oggi le foto si cambiano solo dal sito, e chi gestisce il negozio deve chiedere aiuto."},
       {"label": "Per chi usa l'app", "text": "Nessuna differenza: le foto restano quelle di oggi finché qualcuno non le cambia."}
     ],
     "risk_level": "low",
     "risk": "Foto molto pesanti potrebbero rallentare il salvataggio della scheda."
   },
   "plan": {
-    "summary": "La scheda del locale nel pannello mostrerà le sue foto. Chi la gestisce potrà sostituirle da lì.",
+    "summary": "La scheda del prodotto nel pannello mostrerà le sue foto. Chi la gestisce potrà sostituirle da lì.",
     "work_items": [
       {
         "id": "WI-1",
-        "title": "Mostrare le foto nella scheda del locale",
-        "description": "La scheda del locale nel pannello mostra le foto già caricate. Accanto a ogni foto c'è un pulsante per sostituirla.",
+        "title": "Mostrare le foto nella scheda del prodotto",
+        "description": "La scheda del prodotto nel pannello mostra le foto già caricate. Accanto a ogni foto c'è un pulsante per sostituirla.",
         "files": [
           {
-            "path": "app/views/admin/venues/_form.html.erb",
+            "path": "app/views/admin/products/_form.html.erb",
             "line": 12,
-            "reason": "È la scheda del locale nel pannello: le foto vanno qui."
+            "reason": "È la scheda del prodotto nel pannello: le foto vanno qui."
           }
         ],
         "dependencies": []
       }
     ],
     "rationale": [
-      "Le foto si cambiano dove si gestisce già il resto del locale."
+      "Le foto si cambiano dove si gestisce già il resto del prodotto."
     ],
     "risks": [
       {
@@ -124,17 +124,17 @@ Emit exactly one final JSON object:
     "open_points": [],
     "sources": [
       {
-        "path": "app/models/venue.rb",
+        "path": "app/models/product.rb",
         "line": 8,
-        "reason": "Qui il locale tiene le sue foto: non serve niente di nuovo per salvarle."
+        "reason": "Qui il prodotto tiene le sue foto: non serve niente di nuovo per salvarle."
       }
     ]
   },
   "scenarios": [
     {
       "id": "SC-1",
-      "title": "Foto del locale",
-      "given": "un locale con 3 foto caricate dall'app",
+      "title": "Foto del prodotto",
+      "given": "un prodotto con 3 foto caricate dall'app",
       "when": "apro la sua scheda dal pannello",
       "then": "vedo le foto e posso cambiarle",
       "expected": "senza passare dal sito"
@@ -143,7 +143,7 @@ Emit exactly one final JSON object:
   "definition_of_done": [
     {
       "id": "DOD-1",
-      "text": "Dal pannello si vedono e si sostituiscono le foto di un locale"
+      "text": "Dal pannello si vedono e si sostituiscono le foto di un prodotto"
     }
   ],
   "mixed_parts": null,

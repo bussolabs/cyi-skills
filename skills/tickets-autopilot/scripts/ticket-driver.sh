@@ -66,7 +66,7 @@ if [ -z "${ST_OPEN:-}" ] || [ -z "${ST_IN_PROGRESS:-}" ] || [ -z "${ST_IN_REVIEW
   resolve_status_ids
 fi
 
-# Rinnovo del lease per tutta la durata della sessione: il TTL è corto apposta (un Mac che muore
+# Rinnovo del lease per tutta la durata della sessione: il TTL è corto apposta (una macchina che muore
 # libera il ticket in un'ora), quindi finché il worker lavora qualcuno deve tenerlo vivo.
 # Niente `nohup ... &` annidato: il doppio background fa perdere il processo di vista.
 start_lease_renewer(){

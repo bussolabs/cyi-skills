@@ -99,7 +99,7 @@ chmod +x "$TMP/bin/"*
 # The machine running the tests may export its own settings: none of them may leak in.
 unset AUTOPILOT_CLAUDE AUTOPILOT_BASE_BRANCH CLOSEYOURIT_LANG AUTOPILOT_ST_OPEN AUTOPILOT_ST_IN_PROGRESS AUTOPILOT_ST_IN_REVIEW
 
-REPO="$TMP/apps/demo/demo-rails"
+REPO="$TMP/apps/demo/demo-app"
 mkdir -p "$(dirname "$REPO")"
 git init --quiet -b main "$REPO"
 git -C "$REPO" config user.email test@example.com
@@ -115,95 +115,95 @@ export ST_OPEN=aaa ST_IN_PROGRESS=bbb ST_IN_REVIEW=ccc
 export CYI_STATE="$TMP/commenti"
 export CLAUDE_CWD_LOG="$TMP/claude-cwd.log"
 rm -f "$CYI_STATE".*
-LOG="$TMP/work/logs/CYX.driver.log"
-COMMENTI="$CYI_STATE.CYX-1"   # i commenti del ticket che seguiamo per tutto il test
+LOG="$TMP/work/logs/ABC.driver.log"
+COMMENTI="$CYI_STATE.ABC-1"   # i commenti del ticket che seguiamo per tutto il test
 
 # --- 1. Credito finito: si ferma al primo, i due dopo non vengono nemmeno guardati ---------------
-AUTOPILOT_CLAUDE="$TMP/bin/claude-limite" bash "$DRIVER" "$REPO" CYX CYX-1 CYX-2 CYX-3 >/dev/null 2>&1
+AUTOPILOT_CLAUDE="$TMP/bin/claude-limite" bash "$DRIVER" "$REPO" ABC ABC-1 ABC-2 ABC-3 >/dev/null 2>&1
 
 grep -q 'DRIVER-HALTED reason=session-limit' "$LOG" || fail 'halt' "manca DRIVER-HALTED:
 $(cat "$LOG")"
 grep -q 'resets=03:00' "$LOG" || fail 'halt' 'ora di reset non riportata'
-grep -q 'restanti=2 (CYX-2 CYX-3)' "$LOG" || fail 'halt' "coda residua non dichiarata:
+grep -q 'restanti=2 (ABC-2 ABC-3)' "$LOG" || fail 'halt' "coda residua non dichiarata:
 $(grep DRIVER-HALTED "$LOG")"
 grep -q 'DRIVER-END' "$LOG" && fail 'halt' 'ha scritto DRIVER-END: la coda e sospesa, non finita'
-grep -q 'TICKET-START CYX-2' "$LOG" && fail 'halt' 'ha toccato il ticket successivo'
-grep -q 'TICKET-INTERRUPTED CYX-1' "$LOG" || fail 'halt' 'il ticket interrotto non e segnalato'
-grep -q 'TICKET-NOCHANGE CYX-1' "$LOG" && fail 'halt' 'ha speso un tentativo sterile sul ticket interrotto'
+grep -q 'TICKET-START ABC-2' "$LOG" && fail 'halt' 'ha toccato il ticket successivo'
+grep -q 'TICKET-INTERRUPTED ABC-1' "$LOG" || fail 'halt' 'il ticket interrotto non e segnalato'
+grep -q 'TICKET-NOCHANGE ABC-1' "$LOG" && fail 'halt' 'ha speso un tentativo sterile sul ticket interrotto'
 grep -q "sterile" "$COMMENTI" 2>/dev/null && fail 'halt' 'ha segnato un tentativo su un ticket interrotto dal credito'
-EXPECTED_WORKTREE="$(cd "$TMP/apps/demo" && pwd -P)/demo-worktrees/demo-rails/CYX-1"
+EXPECTED_WORKTREE="$(cd "$TMP/apps/demo" && pwd -P)/demo-worktrees/demo-app/ABC-1"
 grep -qx "$EXPECTED_WORKTREE" "$CLAUDE_CWD_LOG" \
   || fail 'layout' "worktree creato fuori dal contenitore canonico: $(cat "$CLAUDE_CWD_LOG")"
-[ -d "$TMP/apps/demo/demo-worktrees/demo-rails/CYX-1" ] && fail 'halt' 'worktree non rimosso'
+[ -d "$TMP/apps/demo/demo-worktrees/demo-app/ABC-1" ] && fail 'halt' 'worktree non rimosso'
 
 # --- 2. Fallimento vero: il tentativo si segna sul ticket e la coda prosegue ---------------------
 rm -rf "$TMP/work"; rm -f "$CYI_STATE".*
-AUTOPILOT_CLAUDE="$TMP/bin/claude-sterile" bash "$DRIVER" "$REPO" CYX CYX-1 CYX-2 >/dev/null 2>&1
+AUTOPILOT_CLAUDE="$TMP/bin/claude-sterile" bash "$DRIVER" "$REPO" ABC ABC-1 ABC-2 >/dev/null 2>&1
 
-grep -q 'TICKET-NOCHANGE CYX-1 (tentativo 1/2' "$LOG" || fail 'sterile' "tentativo non contato:
+grep -q 'TICKET-NOCHANGE ABC-1 (tentativo 1/2' "$LOG" || fail 'sterile' "tentativo non contato:
 $(cat "$LOG")"
 grep -q 'cyi:tickets-autopilot:sterile:v1 attempt=1' "$COMMENTI" \
   || fail 'sterile' "il tentativo non e finito nei commenti del ticket:
 $(cat "$COMMENTI")"
-grep -q 'TICKET-START CYX-2' "$LOG" || fail 'sterile' 'la coda si e fermata senza motivo'
+grep -q 'TICKET-START ABC-2' "$LOG" || fail 'sterile' 'la coda si e fermata senza motivo'
 grep -q 'DRIVER-END' "$LOG" || fail 'sterile' 'manca DRIVER-END a coda finita'
 
 # --- 3. Il secondo tentativo si spende, il terzo no ---------------------------------------------
-AUTOPILOT_CLAUDE="$TMP/bin/claude-sterile" bash "$DRIVER" "$REPO" CYX CYX-1 >/dev/null 2>&1
-grep -q 'TICKET-NOCHANGE CYX-1 (tentativo 2/2' "$LOG" || fail 'secondo-tentativo' "il secondo tentativo non e stato speso:
-$(grep CYX-1 "$LOG" | tail -5)"
+AUTOPILOT_CLAUDE="$TMP/bin/claude-sterile" bash "$DRIVER" "$REPO" ABC ABC-1 >/dev/null 2>&1
+grep -q 'TICKET-NOCHANGE ABC-1 (tentativo 2/2' "$LOG" || fail 'secondo-tentativo' "il secondo tentativo non e stato speso:
+$(grep ABC-1 "$LOG" | tail -5)"
 grep -q "attempt=2" "$COMMENTI" || fail 'secondo-tentativo' 'il secondo marcatore non e sul ticket'
 
-CLAIMS_PRIMA="$(grep -c 'TICKET-CLAIMED CYX-1' "$LOG")"
-AUTOPILOT_CLAUDE="$TMP/bin/claude-sterile" bash "$DRIVER" "$REPO" CYX CYX-1 >/dev/null 2>&1
-grep -q 'TICKET-STERILE CYX-1' "$LOG" || fail 'salto' "il ticket non e stato messo da parte:
-$(grep CYX-1 "$LOG" | tail -5)"
-CLAIMS_DOPO="$(grep -c 'TICKET-CLAIMED CYX-1' "$LOG")"
+CLAIMS_PRIMA="$(grep -c 'TICKET-CLAIMED ABC-1' "$LOG")"
+AUTOPILOT_CLAUDE="$TMP/bin/claude-sterile" bash "$DRIVER" "$REPO" ABC ABC-1 >/dev/null 2>&1
+grep -q 'TICKET-STERILE ABC-1' "$LOG" || fail 'salto' "il ticket non e stato messo da parte:
+$(grep ABC-1 "$LOG" | tail -5)"
+CLAIMS_DOPO="$(grep -c 'TICKET-CLAIMED ABC-1' "$LOG")"
 [ "$CLAIMS_PRIMA" -eq "$CLAIMS_DOPO" ] \
   || fail 'salto' "ha preso il lease su un ticket che doveva saltare ($CLAIMS_PRIMA -> $CLAIMS_DOPO)"
 
 # --- 4. Una risposta di una persona lo rimette in coda, senza nessun comando --------------------
-PRIMI_TENTATIVI="$(grep -c 'CYX-1 (tentativo 1/2' "$LOG")"
+PRIMI_TENTATIVI="$(grep -c 'ABC-1 (tentativo 1/2' "$LOG")"
 printf "Ho chiarito la descrizione, riprova pure.\n" >>"$COMMENTI"
-AUTOPILOT_CLAUDE="$TMP/bin/claude-sterile" bash "$DRIVER" "$REPO" CYX CYX-1 >/dev/null 2>&1
-CLAIMS_FINE="$(grep -c 'TICKET-CLAIMED CYX-1' "$LOG")"
+AUTOPILOT_CLAUDE="$TMP/bin/claude-sterile" bash "$DRIVER" "$REPO" ABC ABC-1 >/dev/null 2>&1
+CLAIMS_FINE="$(grep -c 'TICKET-CLAIMED ABC-1' "$LOG")"
 [ "$CLAIMS_FINE" -gt "$CLAIMS_DOPO" ] \
   || fail 'sblocco' 'dopo la risposta il ticket non e tornato in coda'
 # Il conteggio riparte da capo: la risposta gli ridà i suoi tentativi, non solo un giro in più.
-[ "$(grep -c 'CYX-1 (tentativo 1/2' "$LOG")" -gt "$PRIMI_TENTATIVI" ] \
+[ "$(grep -c 'ABC-1 (tentativo 1/2' "$LOG")" -gt "$PRIMI_TENTATIVI" ] \
   || fail 'sblocco' 'la risposta non ha ridato al ticket i suoi tentativi'
 
 # --- 5. Il commento di una sessione bloccata non vale come risposta -----------------------------
 rm -rf "$TMP/work"; rm -f "$CYI_STATE".*
 printf '<!-- cyi:tickets-autopilot:sterile:v1 attempt=1 -->\n<!-- cyi:tickets-autopilot:sterile:v1 attempt=2 -->\n<!-- cyi:tickets-autopilot:blocked:v1 -->\n' >"$COMMENTI"
-AUTOPILOT_CLAUDE="$TMP/bin/claude-sterile" bash "$DRIVER" "$REPO" CYX CYX-1 >/dev/null 2>&1
-grep -q 'TICKET-STERILE CYX-1' "$LOG" \
+AUTOPILOT_CLAUDE="$TMP/bin/claude-sterile" bash "$DRIVER" "$REPO" ABC ABC-1 >/dev/null 2>&1
+grep -q 'TICKET-STERILE ABC-1' "$LOG" \
   || fail 'blocked' "un commento dell autopilot ha sbloccato il ticket:
-$(grep CYX-1 "$LOG" | tail -3)"
+$(grep ABC-1 "$LOG" | tail -3)"
 
 # --- 6. Nessun commit ma ticket gia' In Review: e' una verifica riuscita, non un tentativo sterile --
 rm -rf "$TMP/work"; rm -f "$CYI_STATE".*
-CYI_SHOW_STATUS="In Review" AUTOPILOT_CLAUDE="$TMP/bin/claude-sterile" bash "$DRIVER" "$REPO" CYX CYX-1 >/dev/null 2>&1
-grep -q 'TICKET-VERIFIED CYX-1' "$LOG" || fail 'verificato' "manca TICKET-VERIFIED:
-$(grep CYX-1 "$LOG" | tail -3)"
-grep -q 'TICKET-NOCHANGE CYX-1' "$LOG" && fail 'verificato' 'ha contato un tentativo su un ticket In Review'
+CYI_SHOW_STATUS="In Review" AUTOPILOT_CLAUDE="$TMP/bin/claude-sterile" bash "$DRIVER" "$REPO" ABC ABC-1 >/dev/null 2>&1
+grep -q 'TICKET-VERIFIED ABC-1' "$LOG" || fail 'verificato' "manca TICKET-VERIFIED:
+$(grep ABC-1 "$LOG" | tail -3)"
+grep -q 'TICKET-NOCHANGE ABC-1' "$LOG" && fail 'verificato' 'ha contato un tentativo su un ticket In Review'
 grep -q 'sterile' "$COMMENTI" 2>/dev/null && fail 'verificato' 'ha scritto il commento sterile su un ticket In Review'
-grep -q 'TICKET-DONE CYX-1' "$LOG" || fail 'verificato' 'manca TICKET-DONE'
+grep -q 'TICKET-DONE ABC-1' "$LOG" || fail 'verificato' 'manca TICKET-DONE'
 
 # --- 7. Il file non tracciato del checkout principale sopravvive al merge ------------------------
 # Lo STASH-GUARD lo parcheggia per mergiare: se non lo rimette, sparisce dal working tree in silenzio.
 rm -rf "$TMP/work"; rm -f "$CYI_STATE".*
 printf 'scratch notes\n' >"$REPO/local-notes.txt"
-AUTOPILOT_CLAUDE="$TMP/bin/claude-commit" bash "$DRIVER" "$REPO" CYX CYX-1 >/dev/null 2>&1
-grep -q 'TICKET-MERGED CYX-1' "$LOG" || fail 'stash' "il lavoro non e stato mergiato:
-$(grep CYX-1 "$LOG" | tail -3)"
+AUTOPILOT_CLAUDE="$TMP/bin/claude-commit" bash "$DRIVER" "$REPO" ABC ABC-1 >/dev/null 2>&1
+grep -q 'TICKET-MERGED ABC-1' "$LOG" || fail 'stash' "il lavoro non e stato mergiato:
+$(grep ABC-1 "$LOG" | tail -3)"
 [ -f "$REPO/local-notes.txt" ] || fail 'stash' 'il file non tracciato e sparito dal checkout principale'
 [ -z "$(git -C "$REPO" stash list)" ] || fail 'stash' "lo stash del guard e rimasto: $(git -C "$REPO" stash list)"
 rm -f "$REPO/local-notes.txt"
 
 # --- 8. Missing worker binary: halt before any ticket, non-zero exit, nothing posted --------------
 rm -rf "$TMP/work"; rm -f "$CYI_STATE".*
-AUTOPILOT_CLAUDE="$TMP/bin/does-not-exist" bash "$DRIVER" "$REPO" CYX CYX-1 CYX-2 >/dev/null 2>&1
+AUTOPILOT_CLAUDE="$TMP/bin/does-not-exist" bash "$DRIVER" "$REPO" ABC ABC-1 ABC-2 >/dev/null 2>&1
 RC=$?
 [ "$RC" -ne 0 ] || fail 'no-binary' 'exit code 0 with no worker binary'
 grep -q 'DRIVER-HALTED reason=claude-missing' "$LOG" 2>/dev/null || fail 'no-binary' "missing DRIVER-HALTED:
@@ -215,21 +215,21 @@ grep -q 'TICKET-' "$LOG" 2>/dev/null && fail 'no-binary' "touched a ticket: $(gr
 mkdir -p "$TMP/pathbin"
 cp "$TMP/bin/claude-commit" "$TMP/pathbin/claude"
 rm -rf "$TMP/work"; rm -f "$CYI_STATE".*
-PATH="$TMP/pathbin:$PATH" bash "$DRIVER" "$REPO" CYX CYX-1 >/dev/null 2>&1
-grep -q 'TICKET-MERGED CYX-1' "$LOG" || fail 'path-binary' "claude from PATH not used:
+PATH="$TMP/pathbin:$PATH" bash "$DRIVER" "$REPO" ABC ABC-1 >/dev/null 2>&1
+grep -q 'TICKET-MERGED ABC-1' "$LOG" || fail 'path-binary' "claude from PATH not used:
 $(cat "$LOG")"
 
 # --- 9. A clean exit (rc 0) whose answer mentions a limit is not a session limit -----------------
 rm -rf "$TMP/work"; rm -f "$CYI_STATE".*
-AUTOPILOT_CLAUDE="$TMP/bin/claude-talks-limit" bash "$DRIVER" "$REPO" CYX CYX-1 CYX-2 >/dev/null 2>&1
+AUTOPILOT_CLAUDE="$TMP/bin/claude-talks-limit" bash "$DRIVER" "$REPO" ABC ABC-1 ABC-2 >/dev/null 2>&1
 grep -q 'DRIVER-HALTED' "$LOG" && fail 'limit-text' "halted on the model's text: $(grep DRIVER-HALTED "$LOG")"
-grep -q 'TICKET-START CYX-2' "$LOG" || fail 'limit-text' 'the queue stopped'
+grep -q 'TICKET-START ABC-2' "$LOG" || fail 'limit-text' 'the queue stopped'
 
 # --- 10. Status codes resolved by the driver itself when the caller did not export them ----------
 rm -rf "$TMP/work"; rm -f "$CYI_STATE".*
 export CLAUDE_PROMPT_LOG="$TMP/prompt.txt"
 env -u ST_OPEN -u ST_IN_PROGRESS -u ST_IN_REVIEW AUTOPILOT_CLAUDE="$TMP/bin/claude-prompt" \
-  bash "$DRIVER" "$REPO" CYX CYX-1 >/dev/null 2>&1
+  bash "$DRIVER" "$REPO" ABC ABC-1 >/dev/null 2>&1
 grep -q -- '--status in_progress' "$CLAUDE_PROMPT_LOG" 2>/dev/null \
   || fail 'status-ids' "prompt without the In Progress status: $(grep -o -- '--status [^ ]*' "$CLAUDE_PROMPT_LOG" 2>/dev/null | head -2)"
 grep -q 'TICKET-STATUS-RESET-SKIPPED' "$LOG" && fail 'status-ids' 'status reset skipped: ST_* not resolved'
@@ -270,7 +270,7 @@ git -C "$REPO2" rev-parse --verify -q ticket/TRK-2 >/dev/null || fail 'base-chec
 # --- 12. The sterile comment follows the project's `Ticket language:` line ----------------------
 rm -rf "$TMP/work"; rm -f "$CYI_STATE".*
 printf '## CloseYourIt\n\nTicket language: it\n' >"$REPO/AGENTS.md"
-AUTOPILOT_CLAUDE="$TMP/bin/claude-sterile" bash "$DRIVER" "$REPO" CYX CYX-1 >/dev/null 2>&1
+AUTOPILOT_CLAUDE="$TMP/bin/claude-sterile" bash "$DRIVER" "$REPO" ABC ABC-1 >/dev/null 2>&1
 grep -q 'Ci ho provato' "$CYI_STATE.calls" 2>/dev/null || fail 'language' "sterile comment ignores the project language: $(cat "$CYI_STATE.calls" 2>/dev/null)"
 rm -f "$REPO/AGENTS.md"
 

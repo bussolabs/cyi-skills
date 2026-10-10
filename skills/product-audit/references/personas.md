@@ -14,7 +14,7 @@ quarto passo, che metà di una pagina non serve a nessuno. **Un ispettore che sa
 scoprirà mai che non si capiva dove cliccare.**
 
 Qui l'agente riceve *chi è* e *cosa vuole ottenere*, non un'area. E lo fa dove si può scrivere, perché
-«Mario registra il suo locale» significa compilare un form e premere salva. ICF e IUC escono da qui, e
+«Anna apre il suo negozio» significa compilare un form e premere salva. ICF e IUC escono da qui, e
 restano numeri distinti dall'ICV della Fase 2.
 
 ## L'ambiente scrivibile
@@ -39,29 +39,29 @@ che si conta a macchina, prosa per ciò che si capisce.
 
 ```markdown
 ---
-id: mario_locale
-ruolo: venue_owner
-account_dev: venue-single@e2e.esempio.test    # oppure: nuovo
+id: anna_negozio
+ruolo: shop_owner
+account_dev: shop-owner@e2e.example.test      # oppure: nuovo
 scolarita: media                              # elementare | media | diploma
-vocabolario_ignoto: [crew, promoter, slug, ATECO, SDI, webhook, endpoint]
+vocabolario_ignoto: [SKU, variante, slug, ATECO, SDI, webhook, endpoint]
 pazienza: bassa                               # bassa: molla dopo 2 tentativi | media: 4 | alta: 6
 ---
 
-# Mario — proprietario di un locale
+# Anna — titolare di un piccolo negozio online
 
-52 anni, gestisce un bar con musica dal vivo a Modena. Usa WhatsApp e Facebook. Non ha mai installato
-un'app per gestire un locale. Chiama "sito" qualsiasi cosa stia dentro il browser.
+47 anni, vende candele fatte a mano. Usa WhatsApp e Instagram. Non ha mai usato un gestionale per
+vendere. Chiama "sito" qualsiasi cosa stia dentro il browser.
 
 ## Cosa vuole
-Farsi trovare da chi cerca una serata in zona. Non vuole imparare un programma.
+Vendere online senza passare dai messaggi privati. Non vuole imparare un programma.
 
 ## Cosa non sa fare
 Non riconosce le parole del prodotto. Non apre le impostazioni. Se una cosa non si capisce al secondo
 tentativo, chiude e telefona a qualcuno.
 
 ## Compiti
-- registrare il locale e pubblicare il primo evento
-- cambiare l'orario di un evento già pubblicato
+- aprire il negozio e mettere in vendita il primo prodotto
+- cambiare il prezzo di un prodotto già pubblicato
 ```
 
 Tre campi non sono decorazione, sono la misura:
@@ -93,15 +93,15 @@ entrare. Confonderli è il modo più veloce di scrivere credenziali in un report
 
 ## Il compito
 
-Si scrive come **intenzione**: «pubblica il tuo primo evento», al posto di «vai su `/events/new`». Un
+Si scrive come **intenzione**: «metti in vendita il tuo primo prodotto», al posto di «vai su `/products/new`». Un
 compito che nomina l'URL ha già risolto la parte che la fase doveva misurare.
 
-Può essere piccolo («trova un evento sabato sera vicino a te») o grande quanto un'area intera. La
+Può essere piccolo («trova una candela sotto i 20 euro») o grande quanto un'area intera. La
 dimensione la decide l'obiettivo, non la mappa delle route.
 
 Ogni compito dichiara **quanti passi ci si aspetta**, così «fallito al passo 4 di 7» è un numero e non
 un'impressione. I passi sono quelli che l'utente riconoscerebbe (iscriversi, confermare la mail, creare
-il locale…), non le chiamate HTTP.
+il negozio…), non le chiamate HTTP.
 
 ## Cosa si verifica, dove applicabile
 
@@ -215,7 +215,7 @@ formula di leggibilità è Gulpease, tarata sull'italiano: per testi in un'altra
 
 ```js
 (() => {
-  const VOCABOLARIO_IGNOTO = ["crew", "promoter", "slug"]; // dal frontmatter della persona
+  const VOCABOLARIO_IGNOTO = ["SKU", "variante", "slug"]; // dal frontmatter della persona
   const SOGLIA = 60;                                        // elementare 80 · media 60 · diploma 40
   const main = document.querySelector('main') || document.body;
   const conta = t => (t.match(/[\p{L}\p{N}']+/gu) || []).length;
@@ -327,7 +327,7 @@ Più, come sempre: i compiti non provati e perché.
   prodotto, ogni pagina esce rossa e il report smette di ordinare. La lista sta sotto la decina.
 - **La leggibilità su una pagina fatta di etichette è priva di senso.** Sotto le 100 parole di prosa lo
   snippet restituisce `null`: si riporta «non calcolabile».
-- **Il voto di utilità è di una persona, non del prodotto.** «Non serve a Mario» non è «non serve».
+- **Il voto di utilità è di una persona, non del prodotto.** «Non serve ad Anna» non è «non serve».
   Diventa un rilievo solo quando nessuna delle persone che vedono quel blocco lo vota utile.
 - **L'agente diventa bravo a metà giro.** Dopo tre pagine ha imparato il prodotto e smette di
   sbagliare come sbaglierebbe la persona. Il compito successivo va a un agente nuovo: l'esperienza

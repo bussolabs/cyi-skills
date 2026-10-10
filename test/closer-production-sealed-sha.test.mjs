@@ -34,7 +34,7 @@ function tmp(prefix) {
  * ticket's work that landed in the meantime — the one that must not ship.
  */
 function scenario() {
-  const base = tmp('cysk7-')
+  const base = tmp('sealed-sha-')
   const bare = path.join(base, 'origin.git')
   const dir = path.join(base, 'work')
   execFileSync('git', ['init', '-q', '--bare', bare])
@@ -58,7 +58,7 @@ function scenario() {
 
 /** Fake `cyi`: the script writes the ticket comment through it, and it must not be the real one. */
 function bench() {
-  const b = tmp('cysk7-bin-')
+  const b = tmp('sealed-sha-bin-')
   mkdirSync(path.join(b, 'bin'), {recursive: true})
   for (const name of ['cyi', 'gh']) {
     const f = path.join(b, 'bin', name)

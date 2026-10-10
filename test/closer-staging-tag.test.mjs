@@ -26,7 +26,7 @@ test.after(() => tempDirs.forEach((d) => rmSync(d, {recursive: true, force: true
 
 /** A real repository, with the desired remote, with or without config/deploy.yml and an instructions file. */
 function repo({deploy = false, origin = 'git@github.com:example/library.git', instructions = null} = {}) {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'cysk4-'))
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'staging-tag-'))
   tempDirs.push(dir)
   const git = (...a) => execFileSync('git', ['-C', dir, ...a], {encoding: 'utf8'})
   git('init', '-q', '.')
@@ -46,7 +46,7 @@ function channel(dir) {
 
 /** A fake `gh`: it answers `run list` and `run view` with what it is given. */
 function withGh(list, jobs) {
-  const bench = mkdtempSync(path.join(os.tmpdir(), 'cysk4-gh-'))
+  const bench = mkdtempSync(path.join(os.tmpdir(), 'staging-tag-gh-'))
   tempDirs.push(bench)
   mkdirSync(path.join(bench, 'bin'), {recursive: true})
   const fake = path.join(bench, 'bin/gh')

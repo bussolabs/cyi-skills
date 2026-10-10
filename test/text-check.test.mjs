@@ -27,15 +27,15 @@ function check(text, shape) {
 /** The finding codes, to assert on them instead of on the message text. */
 const codes = (verdict) => verdict.findings.map((f) => f.code)
 
-const GOOD_REPORT = `**Fatto:** recinto bwrap chiuso, CI verde su entrambi i job (run 30989763581).
+const GOOD_REPORT = `**Fatto:** il carrello salva le quantita', CI verde su entrambi i job (run 1234567890).
 
-**Da sapere:** su Ubuntu 24.04 il sysctl blocca gli user namespace ai processi non-root.
-Da root funziona, da utente normale muore con "setting up uid map: Permission denied".
+**Da sapere:** su Safari 16 il campo numerico accetta anche le lettere.
+Da computer funziona, da telefono il tastierino non compare e il campo resta vuoto.
 
-**Rischi:** il job Linux gira solo fuori dalle PR.
+**Rischi:** il job mobile gira solo fuori dalle PR.
 
 **Consigli:**
-- Gli altri host della fleet non hanno il profilo AppArmor per bwrap: stessa trappola.
+- Anche il modulo degli indirizzi usa lo stesso campo numerico: stessa trappola.
 `
 
 const GOOD_ANALYSIS = `**Approccio:** nuovo PORO Ticketing::AdviceLines, stampo di CommentShape.
@@ -57,12 +57,12 @@ test('a well-written analysis passes without findings', () => {
 })
 
 test('a wall of prose without labels is rejected', () => {
-  // A real 2,217-character ticket comment, shortened: no labels,
+  // A long ticket comment, shortened: no labels,
   // very long sentences. It is the defect the rule was born to remove.
   const wall = [
-    'Pronto per la review. CI verde su entrambi i job (run 30989763581): verify success, write-confinement reale su Linux success sul runner linux-ci-1, e quindi la prova col kernel vero non e\' piu\' soltanto locale come era prima di questo giro di lavoro.',
+    'Pronto per la review. CI verde su entrambi i job (run 1234567890): lint success, test del carrello success sul runner linux-ci-1, e quindi la prova sul browser vero non e\' piu\' soltanto locale come era prima di questo giro di lavoro.',
     '',
-    'Quattro giri di review hanno trovato quattro difetti reali nel recinto, tutti quanti verificati sul campo prima di correggerli uno per uno con calma e senza fretta alcuna.',
+    'Quattro giri di review hanno trovato quattro difetti nel carrello, tutti quanti verificati a mano prima di correggerli uno per uno con calma e senza fretta alcuna.',
   ].join('\n')
   const verdict = check(wall, 'report')
   assert.equal(verdict.ok, false)
@@ -93,7 +93,7 @@ test('above the limit it warns about both', () => {
 })
 
 test('Consigli written as a paragraph instead of a list is rejected', () => {
-  const text = `${GOOD_REPORT.split('**Consigli:**')[0]}**Consigli:**\nBisognerebbe sistemare anche gli altri host della fleet.\n`
+  const text = `${GOOD_REPORT.split('**Consigli:**')[0]}**Consigli:**\nBisognerebbe sistemare anche il modulo degli indirizzi.\n`
   const verdict = check(text, 'report')
   assert.equal(verdict.ok, false)
   assert.ok(codes(verdict).includes('advice-not-a-list'))

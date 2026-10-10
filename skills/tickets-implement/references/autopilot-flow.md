@@ -139,10 +139,10 @@ Emit one JSON object with the outcome and the delivery result (or the blocking r
   "cycles": 1,
   "delivery": {"prUrl": "https://github.com/…/pull/1", "cyiStatus": "in_review", "autoMerged": false},
   "work_report": {
-    "summary": "Il pannello mostra e aggiorna le foto del locale.",
+    "summary": "Il pannello mostra e aggiorna le foto del prodotto.",
     "commit": "3f2a91c0d4e6b8079a1c5f3d2e7b4a6c8d0f1e29",
     "changed_files": [
-      {"path": "lib/features/catalog/venue_form.dart", "summary": "Aggiunge selezione e modifica delle foto."}
+      {"path": "lib/features/catalog/product_form.dart", "summary": "Aggiunge selezione e modifica delle foto."}
     ],
     "tests": [
       {"command": "make test", "status": "passed", "summary": "Suite verde, inclusi i casi 0/1/3 foto."},
@@ -161,10 +161,10 @@ Emit one JSON object with the outcome and the delivery result (or the blocking r
     ]
   },
   "decision_card": {
-    "headline": "Dal pannello si vedono e si cambiano le foto di un locale.",
+    "headline": "Dal pannello si vedono e si cambiano le foto di un prodotto.",
     "points": [
-      {"label": "Cosa è stato fatto", "text": "La scheda del locale mostra le foto e permette di sostituirle."},
-      {"label": "Come è stato provato", "text": "Una prova automatica cambia le foto di un locale e le salva."},
+      {"label": "Cosa è stato fatto", "text": "La scheda del prodotto mostra le foto e permette di sostituirle."},
+      {"label": "Come è stato provato", "text": "Una prova automatica cambia le foto di un prodotto e le salva."},
       {"label": "Cosa resta fuori", "text": "Riordinare le foto a mano: non era nel piano approvato."}
     ],
     "risk_level": "low",

@@ -1,10 +1,10 @@
-# cyi:tickets-autopilot — Gotcha (guadagnati sul campo)
+# cyi:tickets-autopilot — Gotcha
 
-Errori reali incontrati costruendo/eseguendo questo workflow. Leggi PRIMA di lanciare, ti risparmiano ore.
+Le trappole di questo workflow, una regola per voce. Leggile PRIMA di lanciare.
 
 **Ogni voce che dipende da una versione porta la versione della CLI con cui e' stata verificata.**
 Un gotcha e' append-only e nessuno lo pota: senza la versione, un avvertimento vero ieri resta
-scritto come se fosse vero oggi — ed e' gia' successo con `cyi tickets lease`. Se una voce non ha
+scritto come se fosse vero oggi. Se una voce non ha
 versione, vale per il comportamento del workflow, non per una versione di uno strumento.
 
 ## Lancio dei processi background
@@ -51,25 +51,25 @@ versione, vale per il comportamento del workflow, non per una versione di uno st
 
 ## Limite di sessione Anthropic
 
-- 30+ sessioni lo toccano. Sintomo nel session log: `You've hit your session limit · resets HH:MM`,
-  `You've hit your weekly limit · resets Aug 19 at 10pm`, oppure `Claude usage limit reached ... reset
-  at 3am`, con `rc=1` in ~9s. Se la quota e' incerta, lancia prima il driver su **un** codice: un
+- Una coda lunga lo raggiunge. Sintomo nel session log: una riga come `You've hit your session limit ·
+  resets <ora>`, `You've hit your weekly limit · resets <giorno> at <ora>` oppure `Claude usage limit
+  reached ... reset at <ora>`, con `rc=1` dopo pochi secondi. Se la quota e' incerta, lancia prima il driver su **un** codice: un
   limite costa un ticket invece della coda.
-- **Mac a batteria = worker morti.** `API Error: Your computer went to sleep mid-response`, rc=1 in
-  pochi minuti, zero commit → `TICKET-NOCHANGE`. `caffeinate -dimsu` non basta: prima di una coda lunga
-  `pmset -g batt` deve dire `AC Power`. Il ticket va solo rimesso in coda; al primo `NOCHANGE` sospetto
+- **Un portatile che va in sospensione = worker morti.** `API Error: Your computer went to sleep
+  mid-response`, rc=1 in pochi minuti, zero commit → `TICKET-NOCHANGE`. Tenere sveglio lo schermo non
+  basta: prima di una coda lunga la macchina sta all'alimentazione e non va in sospensione. Il ticket va solo rimesso in coda; al primo `NOCHANGE` sospetto
   leggi `<WORKDIR>/logs/<KEY>/<CODE>.session.log` prima di ogni altra ipotesi.
 - **Continuare la coda dopo il limite e' una perdita, non una resilienza.** Per ogni ticket rimasto
   il driver prenderebbe e rilascerebbe il lease (tombstone), creerebbe ed eliminerebbe un worktree
   completo, porterebbe lo stato a In Progress e di nuovo a Open: minuti persi, zero righe di codice,
   e una coda che sulla board sembra gia' passata.
-- Ora `session_limit_reset` (lib.sh) riconosce il segnale della CLI — uscita non-zero e messaggio di
+- `session_limit_reset` (lib.sh) riconosce il segnale della CLI — uscita non-zero e messaggio di
   limite in testa a una delle ultime righe — e il driver scrive
   `DRIVER-HALTED reason=session-limit resets=... restanti=N` e **esce dal ciclo**. I rimasti non
   vengono nemmeno guardati. Il ticket interrotto torna Open e **non** spende un tentativo sterile:
   non e' colpa sua.
 - **Mai dal testo del modello.** Un ticket sui limiti d'uso fa scrivere al worker proprio quelle
-  parole in una risposta riuscita (rc 0): leggerle come limite fermava tutta la coda per sempre.
+  parole in una risposta riuscita (rc 0): leggerle come limite fermerebbe tutta la coda per sempre.
 - Un driver fermato dal credito NON scrive `DRIVER-END`: la coda e' sospesa, non finita. Chi orchestra
   deve poter distinguere i due casi senza indovinare.
 
@@ -78,10 +78,9 @@ versione, vale per il comportamento del workflow, non per una versione di uno st
 - Un ticket che esce senza commit torna Open, quindi al giro dopo viene riprovato. Se il motivo non e'
   transitorio, lo si riprova per sempre: una sessione bruciata a ogni passata. Oltre
   `AUTOPILOT_STERILE_MAX` (2) il driver lo salta **prima** del lease e logga `TICKET-STERILE`.
-- **Il conteggio sta nei commenti del ticket, non nei log.** La prima versione lo teneva nei driver
-  log sotto `/tmp`: funzionava, ma un ticket messo da parte non si sbloccava piu'. Per rimetterlo in
-  coda avresti dovuto cancellare file a mano, e nessuno poteva vedere perche' quel ticket non veniva
-  mai lavorato. Ora vale la stessa regola delle domande al cliente: un marcatore
+- **Il conteggio sta nei commenti del ticket, non nei log.** Tenuto nei log del driver, un ticket
+  messo da parte non si sbloccherebbe piu' senza cancellare file a mano, e nessuno vedrebbe perche'
+  quel ticket non viene mai lavorato. Vale la stessa regola delle domande al cliente: un marcatore
   `<!-- cyi:tickets-autopilot:sterile:v1 attempt=N -->` e **una risposta di una persona lo rimette in
   coda con i tentativi azzerati**.
 - I tentativi si contano **dopo l'ultimo commento umano**: ogni intervento ridà al ticket i suoi due
@@ -89,7 +88,7 @@ versione, vale per il comportamento del workflow, non per una versione di uno st
 - **Zero commit non vuol dire fallimento.** Se a fine sessione il ticket e' In Review, Resolved o
   Closed (verifica senza modifiche: CVE gia' chiuso, lavoro gia' su main) il driver logga
   `TICKET-VERIFIED` e non scrive il commento sterile.
-- Un tentativo segnato a torto (limite non riconosciuto, Mac addormentato) si azzera con un commento
+- Un tentativo segnato a torto (limite non riconosciuto, macchina in sospensione) si azzera con un commento
   **senza marcatore** autopilot: i tentativi si contano dopo l'ultimo commento umano.
 - **Ogni commento dell'autopilot deve portare il suo marcatore**, compreso quello che il worker lascia
   quando non riesce a rendere verdi i test (`blocked:v1`). Senza, quel commento sembra una risposta
@@ -99,32 +98,32 @@ versione, vale per il comportamento del workflow, non per una versione di uno st
   slittano e il conteggio dei tentativi finisce in un'altra variabile — il ticket non arriva mai alla
   soglia. Si usa `tsv_field` (che passa da `cut`), come fa il driver.
 
-## Test / lint (il gate che ha morso js/dart)
+## Test / lint
 
-- Le sessioni eseguivano i test ma NON `prettier`/`dart format`/`rubocop` → la CI js/dart falliva sul
-  **FORMATO** (non sui test). Lo step 5b del prompt lo previene. rails/rubocop era gia' pulito.
+- Eseguire i test non basta: anche formatter e linter del progetto (`prettier`, `dart format`,
+  `rubocop`…) vanno lanciati, o la CI fallisce sul **FORMATO** e non sui test. Lo step 5b del prompt
+  lo prevede.
 - Prompt **commit-early**: committa appena i test dell'AREA sono verdi, MAI l'intera suite come gate
-  pre-commit (troppo lenta su rails 700+ file spec → la sessione esce prima di committare = lavoro
+  pre-commit (su una suite grande e' troppo lenta → la sessione esce prima di committare = lavoro
   perso). La suite completa la fa l'orchestratore/CI.
 
 ## Heartbeat
 
-- **I conteggi cumulativi hanno ucciso il battito.** La prima versione decideva se svegliarsi con
-  `grep -c TICKET-NOCHANGE` su TUTTO il log: dal primo fallimento in poi il conteggio restava > 0,
-  quindi ogni heartbeat ri-armato usciva a `i=0`. Su una run vera con 58 NOCHANGE l'aggiornamento
-  arrivava di continuo, sempre uguale, esattamente quando serviva leggerlo con calma. Ora si guardano
-  **solo le righe nuove** (offset in `<LOG>.beat`).
-- **Lo stato non si ripassa a mano.** `TOTAL_BASE` e `MERGED_AT_LAST` erano argomenti: bastava
-  sbagliarli o leggere il log di una run precedente per un falso REL-READY. Ora stanno nel file di
+- **Mai conteggi cumulativi per decidere se svegliarsi.** Un `grep -c TICKET-NOCHANGE` su TUTTO il
+  log resta > 0 dal primo fallimento in poi, quindi ogni heartbeat ri-armato uscirebbe a `i=0`: con
+  molti NOCHANGE l'aggiornamento arriva di continuo, sempre uguale, proprio quando serve leggerlo con
+  calma. Si guardano **solo le righe nuove** (offset in `<LOG>.beat`).
+- **Lo stato non si ripassa a mano.** Passare `TOTAL_BASE` e `MERGED_AT_LAST` come argomenti basta a
+  sbagliarli, o a leggere il log di una run precedente: un falso REL-READY. Stanno nel file di
   stato accanto al log, e dopo un rilascio si chiama `heartbeat.sh --mark-release <LOG>`.
-- **`pgrep -f ticket-driver.sh` e' globale**: con piu' repository in parallelo diceva solo "qualcuno
+- **`pgrep -f ticket-driver.sh` e' globale**: con piu' repository in parallelo direbbe solo "qualcuno
   e' attivo". Il driver scrive `DRIVER-START pid=$$` e l'heartbeat fa `kill -0` su quel pid.
 - **Un aggiornamento e' inutile se non dice da quanto.** Il ticket in corso e' l'ultimo
   `TICKET-START` **senza** `TICKET-DONE` successivo; i minuti trascorsi si confrontano con la mediana
   che `timings.js` misura sulle run passate.
-- **Un solo watcher per tutta la run.** Prima ne serviva uno per log e l'aggregazione multi-progetto
-  se la scriveva a mano l'orchestratore.
-- Resta valido: **resetta il driver log (`: > log`) PRIMA dell'enumerate** al re-lancio. E prima di
+- **Un solo watcher per tutta la run**, anche su piu' progetti: uno per log costringerebbe
+  l'orchestratore ad aggregare a mano.
+- **Resetta il driver log (`: > log`) PRIMA dell'enumerate** al re-lancio. E prima di
   rilasciare verifica sempre `git log <ultimo-tag>..<base>` — ora lo fa `release.sh`, che rifiuta se
   non c'e' nessun commit nuovo.
 
@@ -132,7 +131,7 @@ versione, vale per il comportamento del workflow, non per una versione di uno st
 
 - **Il rilascio e' `scripts/release.sh <REPO> <vX.Y.Z> [--check]`**, non una sequenza a memoria. Il
   livello semver lo scegli tu leggendo `git log <ultimo-tag>..<base>`; lo script fa il resto e si
-  rifiuta nei casi che sono costati tempo: niente di nuovo dopo l'ultimo tag, tag gia' esistente
+  rifiuta nei casi che fanno perdere tempo: niente di nuovo dopo l'ultimo tag, tag gia' esistente
   (locale o su origin), `[Unreleased]` vuoto o marcato "Da fare", repository sporco.
 - **Push su repository privati di un'organizzazione**: l'account gh attivo puo' dare 404. `git_push_repo` usa il
   remote e il credential helper configurati; MAI `gh auth switch` (cambia account per tutti).
@@ -141,7 +140,7 @@ versione, vale per il comportamento del workflow, non per una versione di uno st
   (il bump entra nel rilascio successivo). `release.sh` lo chiama da solo.
 - **Rilascio leggero**: rubocop sui soli file cambiati dall'ultimo tag + CHANGELOG + tag → la **CI fa
   da gate** (full suite + scan + lint) PRIMA di deployare. Se la CI fallisce, niente deploy (safe):
-  fixi + tag successivo. Non serve rieseguire la full suite in locale ad ogni rilascio (~30 min).
+  fixi + tag successivo. Non serve rieseguire la full suite in locale ad ogni rilascio.
 - **Bump versione**: `release.sh` aggiorna manifest E costanti hardcoded (`package.json`,
   `.claude-plugin/plugin.json`, `pubspec.yaml` con il build number `+N` alzato di uno, js
   `src/version.ts`, dart `lib/src/version.dart`, ruby `lib/**/version.rb`, python
@@ -195,7 +194,7 @@ versione, vale per il comportamento del workflow, non per una versione di uno st
   sullo stesso ticket verrebbe respinto per sempre con `R409-LEASE-002`, e quel ticket diventerebbe
   non lavorabile a vita. E' il tipo di guasto che si nota settimane dopo.
 - **TTL corto + rinnovo, mai un TTL lungo.** `AUTOPILOT_LEASE_TTL` (1h) con rinnovo ogni 20 minuti: se
-  il Mac muore il ticket torna libero in un'ora. Con un TTL di 8 ore resterebbe bloccato 8 ore.
+  la macchina muore il ticket torna libero in un'ora. Con un TTL di 8 ore resterebbe bloccato 8 ore.
 - **Il rinnovatore orfano e' il rischio peggiore**: un driver ucciso senza fermarlo lascerebbe un
   processo che tiene vivo il lease *per sempre* — il TTL corto non salva, perche' qualcuno continua a
   rinnovarlo. Per questo il driver ha un `trap ... EXIT INT TERM` che lo uccide e rilascia il lease del
@@ -244,14 +243,13 @@ versione, vale per il comportamento del workflow, non per una versione di uno st
   review o epic**: la categoria e' una sola per ticket. I `flags` (`senza_dod`, `senza_scenari`,
   `rientrato_da_review`) restano valorizzati comunque — leggi quelli per i conteggi, non le categorie.
 
-## Stati che mentivano (chiusi con la presa in carico)
+## Reset di stato del driver
 
-- **`NOCHANGE` diceva "resta Open" ma non era vero**: se il worker era gia' arrivato allo step 2, il
-  ticket era `In Progress` con nessuno che ci lavorava, e sulla board sembrava preso. Ora il driver lo
-  riporta a `Open`.
-- **`CONFLICT` si autobloccava**: il worker aveva gia' messo `In Review` (step 9), il merge falliva, e
-  al giro dopo il worker si fermava da solo perche' "gia' In Review" — il ticket restava fermo finche'
-  non lo resettava un umano. Ora il driver lo riporta a `In Progress`.
+- **Dopo un `NOCHANGE` il driver riporta il ticket a `Open`**: se il worker era gia' arrivato allo
+  step 2, il ticket resterebbe `In Progress` con nessuno che ci lavora, e sulla board sembrerebbe preso.
+- **Dopo un `CONFLICT` il driver lo riporta a `In Progress`**: il worker ha gia' messo `In Review`
+  (step 9), il merge fallisce, e al giro dopo il worker si fermerebbe da solo perche' "gia' In Review"
+  — il ticket resterebbe fermo finche' non lo resetta un umano.
 - Entrambi i reset passano da `reset_status_if`, che confronta la **label** dello stato: le label sono
   per-organizzazione e rinominabili, quindi se qualcuno rinomina "In Progress" il reset smette di
   scattare in silenzio (logga `TICKET-STATUS-RESET-SKIPPED` solo se manca il codice stato, non se la

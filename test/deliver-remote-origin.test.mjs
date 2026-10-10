@@ -22,7 +22,7 @@ function executable(file, body) {
 
 /** Runs deliver.sh with a git stub that only records what it was asked to do. */
 function deliverWith(extraArgs) {
-  const root = mkdtempSync(path.join(tmpdir(), 'cysk40-deliver-'))
+  const root = mkdtempSync(path.join(tmpdir(), 'remote-origin-'))
   const bin = path.join(root, 'bin')
   const work = path.join(root, 'work')
   execFileSync('mkdir', ['-p', bin, work])

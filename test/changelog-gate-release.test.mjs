@@ -25,7 +25,7 @@ test.after(() => tempDirs.forEach((d) => rmSync(d, {recursive: true, force: true
 
 /** A real repository with one commit: the functions read the object database, not the working tree. */
 function repoWith(changelog) {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'cysk3-'))
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'changelog-gate-'))
   tempDirs.push(dir)
   const git = (...args) => execFileSync('git', ['-C', dir, ...args], {encoding: 'utf8'})
   git('init', '-q', '.')

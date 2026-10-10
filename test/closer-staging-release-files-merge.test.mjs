@@ -25,14 +25,14 @@ test.after(() => tempDirs.forEach((d) => rmSync(d, {recursive: true, force: true
 // merge keeps both. The lines in between serve this purpose — with three lines in all every addition
 // touches the same area and `git merge-file` has no context to tell them apart.
 const HISTORY = Array.from({length: 12}, (_, i) => `## [0.13${i}.0] - 2026-08-0${(i % 9) + 1}\n\n- voce vecchia ${i}\n`).join('\n')
-const PUBLISHED_SECTION = '## [0.139.0] - 2026-09-02\n\n- nove voci gia pubblicate\n'
+const PUBLISHED_SECTION = '## [2.3.0] - 2026-01-15\n\n- nove voci gia pubblicate\n'
 
 /**
- * A repository with the history of the real case: a base branch that moved AFTER the ticket
+ * A repository with the history of this case: a base branch that moved AFTER the ticket
  * split off, and a worktree stuck before that.
  */
 function repoWithAdvancedBase({worktree, base, ancestor}) {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'cysk35-'))
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'release-files-'))
   tempDirs.push(dir)
   const git = (...args) => execFileSync('git', ['-C', dir, ...args], {encoding: 'utf8'})
   git('init', '-q', '-b', 'main', '.')
@@ -49,7 +49,7 @@ function repoWithAdvancedBase({worktree, base, ancestor}) {
   git('add', '-A')
   // `--allow-empty`: in the «the base did not touch the file» case this commit changes nothing, and
   // that is exactly the history to build — a base branch that moved on with OTHER things.
-  git('commit', '-q', '--allow-empty', '-m', 'release 0.139.0 on the base branch')
+  git('commit', '-q', '--allow-empty', '-m', 'release 2.3.0 on the base branch')
   const baseRef = git('rev-parse', 'HEAD').trim()
 
   // The ticket branch stays split off from the ancestor, and the worktree holds its version of the file.
@@ -118,13 +118,13 @@ test('the section published on the base branch survives the release', () => {
 })
 
 test('the case where both write at the top: the release stops instead of deleting', () => {
-  // It is the real story: the ticket moves its entries under the new version, at the top of the file, and in the
+  // The ticket moves its entries under the new version, at the top of the file, and in the
   // meantime the base branch published its own there. The two writes overlap and nobody can
   // guess the right order — but stopping is the only outcome that does not lose the nine published entries.
   const repo = repoWithAdvancedBase({
     ancestor: `# Changelog\n\n## [Unreleased]\n\n- voce del ticket\n\n${HISTORY}`,
     base: `# Changelog\n\n## [Unreleased]\n\n${PUBLISHED_SECTION}\n${HISTORY}`,
-    worktree: `# Changelog\n\n## [Unreleased]\n\n## [0.140.0-beta.1] - 2026-09-02\n\n- voce del ticket\n\n${HISTORY}`,
+    worktree: `# Changelog\n\n## [Unreleased]\n\n## [2.4.0-beta.1] - 2026-01-15\n\n- voce del ticket\n\n${HISTORY}`,
   })
 
   const result = fold(repo)

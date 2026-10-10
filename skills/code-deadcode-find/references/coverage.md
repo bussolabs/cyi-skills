@@ -4,8 +4,8 @@
 
 1. **Freschezza**: `age_days ≤ 14`, e nessun commit sul file più recente del timestamp del
    resultset (per-file lo scanner marca `deriva`).
-2. **Completezza del run**: `last_run.line ≥ minimum_coverage_line − 5`. Motivo empirico: 9
-   resultset su 13 nella fleet stavano fra 7,9% e 50,6% — residui di run parziali.
+2. **Completezza del run**: `last_run.line ≥ minimum_coverage_line − 5`. Motivo: un resultset
+   molto sotto la soglia e' quasi sempre il residuo di un run parziale.
 3. **Deriva dichiarata**: `files_in_resultset_missing_on_disk` sotto il 5%, altrimenti il
    resultset descrive un'altra revisione.
 

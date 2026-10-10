@@ -23,7 +23,7 @@ const { medians } = require("./timings.js");
 const run = promisify(execFile);
 
 // Gli stati sono lookup per-organizzazione: le label si rinominano, i code no. Filtrare
-// per label e la trappola che ha gia morso i reset di stato del driver (vedi gotchas).
+// per label e la stessa trappola dei reset di stato del driver (vedi gotchas).
 const WORKABLE = new Set(["open", "in_progress", "in_review"]);
 const CONCURRENCY = 6;
 const PRIORITY_ORDER = { High: 0, Medium: 1, Low: 2 };
