@@ -28,6 +28,7 @@ Start with `/cyi:setup-map`: it says which skill fits which situation.
 |---|---|---|
 | `CLOSEYOURIT_REPOS_ROOT` | Folder that holds your repositories | Skills say so and ask which folder |
 | `CLOSEYOURIT_KB_ROOT` | Your local knowledge base, if you keep one | Skills say so and work without it |
+| `CLOSEYOURIT_MEMORY_ROOT` | Folder of your agent's file memories, if it keeps them | `kb-supersede` says so and skips them |
 | `CLOSEYOURIT_LANG` | Language for replies, reports and ticket text (`en`, `it`, `de`…) | The conversation's language; the ticket's when unattended |
 | `CLOSEYOURIT_SECRETS_SYNC` | `ask` or `auto`: whether `cyi secrets sync` asks first | `ask` |
 | `AUTOPILOT_NOTIFY_CMD` | Command that receives autopilot alerts as its last argument | No notifications |
@@ -48,6 +49,7 @@ Start with `/cyi:setup-map`: it says which skill fits which situation.
 - `cyi:kb-init` — Snapshot the current repository into CloseYourIt knowledge pages: overview, module map, conventions, deploy.
 - `cyi:kb-propose` — Propose durable knowledge from the work just done (a solved error with its symptom, a decision with its reason, a hidden trap) as a CloseYourIt KB page held for human review. Use at the end of a session, when an end-of-session hook asks, or when asked to save what was learned.
 - `cyi:kb-consolidate` — File accepted CloseYourIt knowledge pages into the knowledge-base repo and record the consolidation.
+- `cyi:kb-supersede` — When a new decision replaces an old choice (provider, library, rule), find and fix stale knowledge in the knowledge-base repo, the CloseYourIt KB and agent memories, and record the change. Use for «da X a Y», «passiamo a», «non usiamo più», or when an end-of-session hook asks.
 - `cyi:setup-init` — One-time setup of a repository for the CloseYourIt skills: check the cyi login, find the project key, record branch, changelog, version files, release and test command in AGENTS.md or CLAUDE.md, report the machine variables.
 - `cyi:setup-map` — Map of the CloseYourIt skills: which one fits your situation, and which ones start only by hand.
 - `cyi:tickets-triage` — Step 1 of the automated CloseYourIt ticket flow, run by the agent host. Triages one ticket (code on the dispatch's first line): area, risk, capabilities, approval, clarification. Read-only. Not to implement (cyi:tickets-implement) or to plan (cyi:tickets-plan).

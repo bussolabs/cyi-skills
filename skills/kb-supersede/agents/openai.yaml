@@ -1,0 +1,4 @@
+interface:
+  display_name: "CloseYourIt KB Supersede"
+  short_description: "Aggiorna la conoscenza resa vecchia da una decisione nuova"
+  default_prompt: "Usa $cyi:kb-supersede per trovare e correggere la conoscenza superata dalla decisione appena presa."

@@ -57,6 +57,10 @@
       "manual": true
     },
     {
+      "name": "kb-supersede",
+      "manual": false
+    },
+    {
       "name": "setup-init",
       "manual": true
     },

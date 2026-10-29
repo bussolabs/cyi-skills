@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+- **New skill `kb-supersede`** — When a decision replaces an old choice, it finds the stale knowledge in the knowledge base, the CloseYourIt KB and agent memories, fixes it or marks it as history, and records the change.
+
 ## [1.0.0] - 2026-10-09
 
 - **First public release** — 22 skills for CloseYourIt in one plugin, for Claude Code and Codex.

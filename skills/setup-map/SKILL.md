@@ -56,3 +56,4 @@ solo per provarle.
 | Far conoscere un progetto all'AI (fotografia del repository) | `/cyi:kb-init` |
 | Salvare quello che si è imparato nella sessione | `cyi:kb-propose` |
 | Archiviare nella knowledge base le pagine accettate | `/cyi:kb-consolidate` |
+| Una decisione nuova sostituisce una scelta vecchia: correggere la conoscenza superata | `cyi:kb-supersede` |
