@@ -31,3 +31,37 @@ test('the skill never pushes and never edits repository code', () => {
   assert.doesNotMatch(skill, /git\s+(-C\s+\S+\s+)?push/)
   assert.match(skill, /non si toccano/)
 })
+
+test('projects still on the old choice and false positives have their own boxes', () => {
+  for (const box of ['Da migrare', 'Nessuna modifica']) assert.match(skill, new RegExp(`\\*\\*${box}\\*\\*`))
+})
+
+test('the history note names what was replaced, once per entry', () => {
+  assert.match(skill, /al posto di <vecchio> ora <nuovo>/)
+  assert.match(skill, /per voce/)
+})
+
+test('a case-insensitive pass discovers the term variants first', () => {
+  assert.match(skill, /grep -rnoi/)
+})
+
+test('the CloseYourIt search returns ids and covers pages in review', () => {
+  assert.match(skill, /cyi kb search[^\n]*--json[^\n]*--status all/)
+})
+
+test('memories of projects kept out by the user instructions are never searched', () => {
+  assert.match(skill, /tengono fuori/)
+})
+
+test('worktrees and archives are left out of the outside list', () => {
+  assert.match(skill, /-worktrees/)
+  assert.match(skill, /archiv/)
+})
+
+test('details of the new choice come from its official documentation', () => {
+  assert.match(skill, /documentazione ufficiale/)
+})
+
+test('files with uncommitted user changes are skipped, not committed', () => {
+  assert.match(skill, /git -C "\$CLOSEYOURIT_KB_ROOT" status --porcelain/)
+})
