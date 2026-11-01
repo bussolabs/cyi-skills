@@ -49,7 +49,13 @@ precise coordinates are in `files` and `sources`.
   integrations.
 - `definition_of_done`: stable `DOD-N` ids and observable criteria. The implementation report will
   map evidence back to these ids.
-- `mixed_parts`: `null` for a single area, otherwise name frontend, backend, and integration point.
+- `mixed_parts`: `null` for a single area. When the work spans two areas it is an object with three
+  string keys, never a plain sentence: the server cannot parse a string there and the ticket stops
+  even after the review accepted the plan.
+
+  ```json
+  "mixed_parts": {"frontend": "La pagina Insight mostra il video", "backend": "Il modello salva il link YouTube", "integration": "Il sito pubblico legge il link dalla stessa API"}
+  ```
 - `notes`: only consulted guidance or context that does not belong to the decision itself.
 - `decision_brief` (top level of the result, NEVER inside `plan` — the schema rejects it there):
   3-6 sentences in plain Italian for the person who approves from the queue without opening the
