@@ -42,7 +42,7 @@ l'etichetta va nella lingua dei ticket (`$CLOSEYOURIT_LANG`, vedi la `SKILL.md`)
 | Campo | Tetto | Etichette |
 |---|---|---|
 | **Analisi tecnica** | 1.500 (bersaglio 900) | `Approccio:` · `Perché:` · `Rischi:` · `Aperto:` |
-| **Resoconto** (`cyi tickets report`) | 20.000 (bersaglio 4.000) | `Fatto:` · `Come si prova:` · `Da sapere:` · `Rischi:` · `Consigli:` |
+| **Resoconto** (`cyi tickets report`) | 20.000 (bersaglio 1.500) | `Fatto:` · `Come si prova:` · `Da sapere:` · `Rischi:` · `Consigli:` |
 | **Commento** | 240 | **nessuna**: in 240 caratteri ci sta una frase, l'etichetta ruberebbe spazio |
 | **Descrizione, scenari, DoD** | — | **nessuna**: li regola `references/tickets.md`, restano in linguaggio semplice |
 
@@ -77,6 +77,12 @@ quel testo, collegato a quello di origine.
 - **Numeri e codici verbatim.** Run id, `path:riga`, messaggi d'errore esatti fra virgolette. Sono
   la parte che vale davvero: "la CI falliva" non serve a nessuno, `"setting up uid map: Permission
   denied"` sì.
+- **Nel resoconto, `path:riga` solo sotto `Come si prova:` e `Da sapere:`.** Le prime righe le legge
+  chi approva, che sta decidendo e non cerca un file.
+- **`Fatto:` è una frase sola.** Dice cosa è cambiato; il racconto del lavoro non sta lì.
+- **Un ticket che fa una domanda** ha la risposta in al massimo cinque righe semplici sotto
+  `Da sapere:`, senza nomi di file. Le domande di conferma non sono testo del resoconto: si fanno
+  nella sezione Domande del ticket, una per volta.
 - **Struttura piatta: niente heading (`#`) e niente elenchi annidati.** L'etichetta in grassetto è
   già la struttura; un heading dentro un campo di 1.500 caratteri è rumore. L'elenco puntato solo per
   liste vere di tre o più elementi omogenei.
@@ -118,7 +124,10 @@ prossimo: si è tolto il racconto di come ci si è arrivati.
 - Il commento è una frase senza etichette: 240 caratteri non reggono altro.
 - Dentro i campi del ticket, struttura piatta: niente heading, niente elenchi annidati.
 - SEMPRE elenco puntato sotto `Consigli:`, una riga che si legge da sola.
-- Il bersaglio prima del tetto: 900 sull'analisi, 4.000 sul resoconto.
+- Il bersaglio prima del tetto: 900 sull'analisi, 1.500 sul resoconto.
+- `Fatto:` è UNA frase. Il resto va sotto le altre etichette.
+- Nel resoconto, `path:riga` SOLO sotto `Come si prova:` e `Da sapere:`.
+- Un ticket che fa una domanda: la risposta in cinque righe semplici, le sue domande nella sezione Domande del ticket.
 - Riscrivendo un ticket, i testi da usare così come sono (email, etichette, messaggi, HEX, endpoint)
   si riportano **integralmente** sotto `TESTO ESATTO`, con la spiegazione semplice sopra. La
   semplificazione vale per il gergo, non per i dati: togliere il copy cancella il requisito.
