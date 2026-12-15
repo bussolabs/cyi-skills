@@ -37,9 +37,9 @@ versione, vale per il comportamento del workflow, non per una versione di uno st
   con modifiche altrui non lanciare la coda su quel repo, o un ticket alla volta ripristinando subito.
   Ripristino: `git stash pop` → CHANGELOG con entrambe le voci → `git add CHANGELOG.md` → `git reset -q`
   → `git stash drop stash@{0}`.
-- **Conflitti residui → re-run**, non merge manuale: reset del ticket a Open + ri-driver. Ripartendo
-  dal main aggiornato il fix si costruisce sopra i fratelli gia' mergiati → merge pulito. Il merge a
-  mano su file hub (README/CHANGELOG/config/i18n) e' rischioso.
+- **Conflitti residui.** Il driver conserva il ramo e la cartella di lavoro. Al passaggio successivo
+  segnala il conflitto nel battito e salta il ticket prima della presa in carico. Verifica prima
+  i commit e le modifiche locali conservate. Riavviare la coda da solo non risolve il conflitto.
 - **Ogni ticket branca dal main AGGIORNATO** (serial): questo evita la maggior parte dei conflitti
   semantici perche' il ticket N+1 vede il fix di N.
 - **Il merge lo fa il DRIVER dopo che la sessione e' uscita, MAI la sessione** (che ha il divieto

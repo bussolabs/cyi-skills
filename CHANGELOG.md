@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+- Interrupts stop the driver after releasing its lease. A repeat run reports any existing ticket branch or worktree in the heartbeat and preserves it for review (CYSK-48).
+
 - Release updates only the project version constant in Ruby, TypeScript, Dart and Python. Ambiguous or unsupported declarations stop the release before the changelog changes (CYSK-50).
 
 - Staging picks a free beta number and recognizes published stable tags that contain the approved work. Delivery skips sandbox placeholders and the pnpm store (CYSK-49).

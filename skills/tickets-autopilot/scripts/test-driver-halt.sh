@@ -40,7 +40,7 @@ case "$*" in
     ;;
   *"tickets lease claim"*)   printf '{"ok":true}\n' ;;
   *"tickets lease renew"*)   printf '{"ok":true}\n' ;;
-  *"tickets lease release"*) printf '{"ok":true}\n' ;;
+  *"tickets lease release"*) echo "$4" >>"${CYI_STATE}.released"; printf '{"ok":true}\n' ;;
   *"tickets show"*)   printf 'code: X\nstatus %s\n' "${CYI_SHOW_STATUS:-In Progress}" ;;
   *"tickets status"*) printf 'ok\n' ;;
   *) printf '{}\n' ;;
@@ -92,6 +92,13 @@ printf '%s\n' "$PWD" >>"$CLAUDE_CWD_LOG"
 for arg in "$@"; do last="$arg"; done
 printf '%s\n' "$last" >"$CLAUDE_PROMPT_LOG"
 exit 1
+EOF
+
+cat >"$TMP/bin/claude-stop" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$PWD" >>"$CLAUDE_CWD_LOG"
+kill -s "$STOP_SIGNAL" "$PPID"
+exit 0
 EOF
 
 chmod +x "$TMP/bin/"*
@@ -268,6 +275,27 @@ grep -q 'TICKET-MERGED TRK-2' "$LOG_T" && fail 'base-checkout' 'reported a merge
 grep -q 'TICKET-CONFLICT TRK-2' "$LOG_T" || fail 'base-checkout' "no TICKET-CONFLICT for a checkout off base:
 $(cat "$LOG_T")"
 git -C "$REPO2" rev-parse --verify -q ticket/TRK-2 >/dev/null || fail 'base-checkout' 'ticket branch not preserved'
+
+# CYSK-48: the next pass must preserve the branch, its commit and any local edits.
+SAVED="$(git -C "$REPO2" rev-parse ticket/TRK-2)"
+printf 'local edit\n' >"$REPO2.worktrees/TRK-2/local.txt"
+AUTOPILOT_CLAUDE="$TMP/bin/claude-commit" bash "$DRIVER" "$REPO2" TRK TRK-2 >/dev/null 2>&1
+[ "$(git -C "$REPO2" rev-parse ticket/TRK-2)" = "$SAVED" ] || fail 'retry' 'the saved commit was lost'
+grep -q 'local edit' "$REPO2.worktrees/TRK-2/local.txt" 2>/dev/null || fail 'retry' 'the local edit was lost'
+grep -q 'TICKET-CONFLICT TRK-2 (preserved' "$LOG_T" || fail 'retry' 'preserved work is not visible to the heartbeat'
+[ "$(grep -c 'TICKET-DONE TRK-2$' "$LOG_T")" -eq 2 ] || fail 'retry' 'the heartbeat reports a skipped ticket as active'
+
+# Signal the driver from its worker. A clean worker exit must not let it continue the queue.
+for sig in TERM INT; do
+  : >"$CLAUDE_CWD_LOG"
+  : >"$CYI_STATE.released"
+  [ "$sig" = TERM ] && status=143 || status=130
+  STOP_SIGNAL="$sig" AUTOPILOT_CLAUDE="$TMP/bin/claude-stop" bash "$DRIVER" "$REPO" ABC "ABC-$status" ABC-900 >/dev/null 2>&1
+  rc=$?
+  [ "$rc" = "$status" ] || fail "$sig" "unexpected exit $rc"
+  [ "$(wc -l <"$CLAUDE_CWD_LOG")" -eq 1 ] || fail "$sig" 'another ticket started'
+  [ "$(cat "$CYI_STATE.released")" = "ABC-$status" ] || fail "$sig" 'the active lease was not released exactly once'
+done
 
 # --- 12. The sterile comment follows the project's `Ticket language:` line ----------------------
 rm -rf "$TMP/work"; rm -f "$CYI_STATE".*

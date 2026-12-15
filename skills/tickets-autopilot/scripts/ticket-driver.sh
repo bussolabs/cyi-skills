@@ -124,7 +124,9 @@ cleanup_on_exit(){
   [ -n "${CURRENT_CODE:-}" ] && [ -n "${RUN_ID:-}" ] && lease_release "$CURRENT_CODE" "$KEY" "$RUN_ID"
   return 0
 }
-trap cleanup_on_exit EXIT INT TERM
+trap cleanup_on_exit EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # Il pid nel log e' come l'heartbeat sa se QUESTO driver e' vivo: `pgrep -f ticket-driver.sh` e'
 # globale e con piu' repository in parallelo direbbe solo "qualcuno e' attivo".
@@ -173,6 +175,13 @@ for CODE in "${CODES[@]}"; do
       ;;
   esac
 
+  # CYSK-48: a failed merge leaves work for review. Never replace it on the next pass.
+  if [ -e "$WT" ] || [ -L "$WT" ] || git -C "$REPO" show-ref --verify --quiet "refs/heads/$BR"; then
+    log "TICKET-CONFLICT $CODE (preserved $WT or $BR, needs review) -> skipping"
+    log "TICKET-DONE $CODE"
+    continue
+  fi
+
   # PRESA IN CARICO prima di qualsiasi lavoro: se il ticket è già di qualcun altro non si crea nemmeno
   # il worktree. Senza questo, la coda viene enumerata tutta in anticipo e consumata seriale, quindi
   # un ticket resta "libero" per ore mentre un altro lavoratore lo prende.
@@ -191,10 +200,6 @@ for CODE in "${CODES[@]}"; do
   esac
   CURRENT_CODE="$CODE"   # letto dal trap di uscita per rilasciare il lease se il driver viene ucciso
   log "TICKET-CLAIMED $CODE (run=$RUN_ID ttl=${AUTOPILOT_LEASE_TTL}s)"
-
-  # cleanup worktree/branch stantio omonimo
-  git -C "$REPO" worktree remove --force "$WT" 2>/dev/null || true
-  git -C "$REPO" branch -D "$BR" 2>/dev/null || true
 
   if ! git -C "$REPO" worktree add "$WT" -b "$BR" "$BASE" >>"$DLOG" 2>&1; then
     log "TICKET-SKIP $CODE (worktree add fallito)"
@@ -251,7 +256,7 @@ for CODE in "${CODES[@]}"; do
       # lì si autoblocca: al giro successivo il worker si ferma da solo perché "già In Review", e il
       # ticket resta fermo finché non lo resetta un umano. Riportarlo indietro lo rende ripassabile.
       reset_status_if "$CODE" "in review" "${ST_IN_PROGRESS:-}" "In Progress"
-      log "TICKET-CONFLICT $CODE -> lascio worktree+branch, richiede intervento (re-run al prossimo giro)"
+      log "TICKET-CONFLICT $CODE -> worktree and branch kept, needs review"
     fi
     [ -z "$STASH_SHA" ] || restore_stash "$STASH_SHA" "$CODE"
   elif [ "$POST_STATE" = "waiting" ]; then
