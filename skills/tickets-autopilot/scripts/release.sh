@@ -127,7 +127,7 @@ known_version_files(){
     && printf '%s\n' pubspec.yaml
   for f in "$REPO"/src/version.ts "$REPO"/lib/src/version.dart \
            "$REPO"/lib/*/version.rb "$REPO"/lib/*/*/version.rb "$REPO"/src/*/_version.py; do
-    [ -f "$f" ] && grep -qE '[0-9]+\.[0-9]+\.[0-9]+' "$f" && printf '%s\n' "${f#"$REPO"/}"
+    [ -f "$f" ] && printf '%s\n' "${f#"$REPO"/}"
   done
   return 0
 }
@@ -153,11 +153,54 @@ unknown_version_files(){
   return 0
 }
 
+# Match only a project version declaration. Reject unfamiliar layouts before stamping the changelog.
+version_constant(){
+  node - "$REPO/$1" "$NUM" "$2" <<'NODE'
+const fs = require('node:fs')
+const [file, version, mode] = process.argv.slice(2)
+const patterns = {
+  'version.rb': /^\s*VERSION\s*=\s*/,
+  '_version.py': /^\s*__version__(?:\s*:\s*str)?\s*=\s*/,
+  'version.ts': /^\s*(?:export\s+)?const\s+(?:VERSION|SDK_VERSION|version|sdkVersion)(?:\s*:\s*string)?\s*=\s*/,
+  'version.dart': /^\s*const\s+(?:String\s+)?(?:version|sdkVersion|closeYourItSdkVersion)\s*=\s*/,
+}
+const pattern = patterns[require('node:path').basename(file)]
+const lines = fs.readFileSync(file, 'utf8').split('\n')
+const matches = lines.flatMap((line, index) => {
+  const declaration = pattern.exec(line)
+  return declaration ? [{index, offset: declaration[0].length}] : []
+})
+const {index, offset} = matches[0] ?? {}
+const literal = matches.length === 1 && /^(["'])(\d+\.\d+\.\d+)\1/.exec(lines[index].slice(offset))
+if (!literal) {
+  console.error(file + ': expected exactly one project version declaration with a quoted X.Y.Z value')
+  process.exit(1)
+}
+if (mode === 'write') {
+  const start = offset + 1
+  lines[index] = lines[index].slice(0, start) + version + lines[index].slice(start + literal[2].length)
+  fs.writeFileSync(file, lines.join('\n'))
+}
+NODE
+}
+
 KNOWN="$(known_version_files)"
 UNKNOWN="$(unknown_version_files)"
 if printf '%s\n' "$KNOWN" | grep -q '\.json$' && ! command -v node >/dev/null 2>&1; then
   rifiuta "serve node per aggiornare la versione nei file JSON"
 fi
+
+while IFS= read -r vf; do
+  [ -n "$vf" ] || continue
+  [ ! -L "$REPO/$vf" ] || rifiuta "cannot update a symbolic link: $vf"
+  case "$vf" in
+    *.json|pubspec.yaml) continue ;;
+  esac
+  command -v node >/dev/null 2>&1 || rifiuta "node is required to check $vf"
+  version_constant "$vf" check || rifiuta "unsupported or ambiguous version in $vf"
+done <<EOF
+$KNOWN
+EOF
 
 say "Da rilasciare: $VER su $(basename "$REPO") ($BASE)"
 say "  · $NEW_COMMITS commit dopo $LAST_TAG"
@@ -227,7 +270,7 @@ bump_file(){ # <repo-relative path>
       # Stores reject a build number already uploaded, so the `+N` goes up by one as well.
       NUM="$NUM" perl -pi -e 's/^version: \d+\.\d+\.\d+(?:\+(\d+))?/"version: $ENV{NUM}" . (defined $1 ? "+" . ($1 + 1) : "")/e' "$f" ;;
     *)
-      sed -i '' -E "s/[0-9]+\.[0-9]+\.[0-9]+/$NUM/" "$f" 2>/dev/null || sed -i -E "s/[0-9]+\.[0-9]+\.[0-9]+/$NUM/" "$f" ;;
+      version_constant "$1" write || rifiuta "could not update the project version in $1" ;;
   esac
   say "  · versione aggiornata in $1"
 }

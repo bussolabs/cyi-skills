@@ -119,6 +119,23 @@ git -C "$TMP/repo" rev-parse v0.1.1 >/dev/null 2>&1 && fail 'check-non-scrive' '
 case "$OUT" in *'v0.1.1'*) : ;; *) fail 'check-dice-cosa' "non dice cosa pubblicherebbe:
 $OUT" ;; esac
 
+# CYSK-50: reject unknown and ambiguous declarations before changing any release file.
+for count in 0 2; do
+  setup
+  mkdir -p "$TMP/repo/src"
+  printf 'const MIN_NODE = "20.1.4"\n' >"$TMP/repo/src/version.ts"
+  if [ "$count" -eq 2 ]; then
+    printf 'export const VERSION = "0.1.0"\nexport const VERSION = "0.2.0"\n' >>"$TMP/repo/src/version.ts"
+  fi
+  git -C "$TMP/repo" add -A && git -C "$TMP/repo" commit --quiet -m "unsupported declaration"
+  for mode in --check ""; do
+    OUT="$(run v0.1.1 ${mode:+"$mode"})"; RC=$?
+    [ "$RC" -ne 0 ] && [[ "$OUT" == *'exactly one'* ]] || fail 'version-guard' "expected a clear refusal for $count matches ($mode)"
+    [ -z "$(git -C "$TMP/repo" status --porcelain)" ] || fail 'version-guard' 'modified a release file'
+    ! git -C "$TMP/repo" rev-parse --verify -q v0.1.1 >/dev/null || fail 'version-guard' 'created a tag'
+  done
+done
+
 # --- 8. Rilascio vero: timbra, bumpa, committa, tagga, pusha -------------------------------------
 setup
 cat >"$TMP/repo/package.json" <<'EOF'
@@ -128,7 +145,11 @@ mkdir -p "$TMP/repo/.claude-plugin" "$TMP/repo/src/finto"
 cat >"$TMP/repo/.claude-plugin/plugin.json" <<'EOF'
 { "name": "finto", "version": "0.1.0", "skills": [] }
 EOF
-printf '__version__ = "0.1.0"\n' >"$TMP/repo/src/finto/_version.py"
+mkdir -p "$TMP/repo/lib/demo" "$TMP/repo/lib/src"
+printf '__version__ = "0.1.0"  # since 0.0.2\nMIN_PYTHON = "3.11.0"\n' >"$TMP/repo/src/finto/_version.py"
+printf '  VERSION = "0.1.0".freeze\n  MIN_RUBY = "3.2.0"\n' >"$TMP/repo/lib/demo/version.rb"
+printf 'export const VERSION = "0.1.0" as const;\nconst MIN_NODE = "20.0.1";\n' >"$TMP/repo/src/version.ts"
+printf 'const String closeYourItSdkVersion = "0.1.0";\nconst String minDart = "3.2.0";\n' >"$TMP/repo/lib/src/version.dart"
 printf 'name: finto\nversion: 0.1.0+7\n' >"$TMP/repo/pubspec.yaml"
 git -C "$TMP/repo" add -A && git -C "$TMP/repo" commit --quiet -m "manifest"
 OUT="$(run v0.1.1)"; RC=$?
@@ -141,6 +162,9 @@ grep -q '^## \[Unreleased\]$' "$TMP/repo/CHANGELOG.md" || fail 'rilascio' '[Unre
 grep -q 'La funzione nuova' "$TMP/repo/CHANGELOG.md" || fail 'rilascio' 'voci perse'
 grep -q '"version": "0.1.1"' "$TMP/repo/package.json" || fail 'rilascio' 'package.json non bumpato'
 grep -q '"version": "0.1.1"' "$TMP/repo/.claude-plugin/plugin.json" || fail 'rilascio' 'plugin.json non bumpato'
+for source in src/finto/_version.py lib/demo/version.rb src/version.ts lib/src/version.dart; do
+  git -C "$TMP/repo" show "HEAD^:$source" | sed 's/0\.1\.0/0.1.1/' | cmp -s - "$TMP/repo/$source" || fail 'version-fields' "unexpected edit to $source"
+done
 grep -q '__version__ = "0.1.1"' "$TMP/repo/src/finto/_version.py" || fail 'rilascio' '_version.py non bumpato'
 grep -q '^version: 0.1.1+8$' "$TMP/repo/pubspec.yaml" || fail 'rilascio' "pubspec senza build number alzato:
 $(cat "$TMP/repo/pubspec.yaml")"
