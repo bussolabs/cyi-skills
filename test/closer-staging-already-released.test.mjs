@@ -253,3 +253,41 @@ test('on retry it does not cut a second number if the work\'s one already sits o
   s.git('fetch', '-q', 'origin', '--tags')
   assert.deepEqual(s.git('tag', '--list', 'v1.4.0-beta.*').split('\n').filter(Boolean), ['v1.4.0-beta.1'])
 })
+
+// CYSK-49 — the retry got a NEW number (v1.5.0-beta.1) but the work already shipped to production
+// inside the stable v1.4.0. Asking a CHANGELOG entry for 1.5.0 would re-release nothing new and stop the
+// work forever: the stable release that carries it is the evidence.
+test('work already inside a stable release reports that release, with no new entry or number', () => {
+  const s = scenario()
+  mkdirSync(path.join(s.dir, 'config'), {recursive: true})
+  writeFileSync(path.join(s.dir, 'config/deploy.yml'), 'service: test\n')
+  s.git('add', '-A'); s.git('commit', '-q', '-m', 'staging channel'); s.git('push', '-q', 'origin', 'HEAD:refs/heads/main')
+  const a = ship(s, 'ABC-1', 'v1.4.0')
+
+  const r = run(s, ARGS(s, a, ['--tag', 'v1.5.0-beta.1', '--execute']))
+  assert.equal(r.exitCode, 0, r.text.slice(0, 900))
+  assert.equal(evidence(r.text, 'tag'), 'v1.4.0')
+  assert.equal(evidence(r.text, 'commit'), a.entry)
+  assert.deepEqual(execFileSync('git', ['-C', s.bare, 'tag'], {encoding: 'utf8'}).trim().split('\n'), ['v1.4.0'],
+    'it cut a new number for work already in production')
+})
+
+test('a local-only stable tag never proves that the approved work was published', () => {
+  const s = scenario()
+  const a = ship(s, 'ABC-1')
+  s.git('tag', 'v1.4.0', a.entry)
+  const r = run(s, ARGS(s, a, ['--tag', 'v1.5.0-beta.1']))
+  assert.equal(r.exitCode, 0, r.text.slice(0, 900))
+  assert.notEqual(evidence(r.text, 'tag'), 'v1.4.0')
+})
+
+test('the evidence identifies the stable commit even when it follows the merge', () => {
+  const s = scenario()
+  const a = ship(s, 'ABC-1')
+  const b = ship(s, 'ABC-2', 'v1.4.0')
+  const r = run(s, ARGS(s, a, ['--tag', 'v1.5.0-beta.1', '--execute']))
+  assert.equal(r.exitCode, 0, r.text.slice(0, 900))
+  assert.equal(evidence(r.text, 'tag'), 'v1.4.0')
+  assert.equal(evidence(r.text, 'commit'), b.entry)
+  assert.doesNotMatch(r.text, /Next: verify staging/)
+})

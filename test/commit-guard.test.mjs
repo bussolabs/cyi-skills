@@ -132,3 +132,36 @@ test('refuses a change under .github/workflows and stages nothing', () => {
   assert.equal(git('diff', '--cached', '--name-only'), '')
   assert.match(git('log', '-1', '--pretty=%s'), /base/)
 })
+
+// CYSK-49 — on some hosts the sandbox leaves its mount points as EMPTY REGULAR files when commit.sh
+// runs (.bashrc, .claude/settings.json, .idea…): 25 of them reached a delivery commit. pnpm's store,
+// created inside the worktree by the session, rode along too.
+test('skips empty sandbox placeholders and the pnpm store, keeps a real empty file', () => {
+  const {dir, git, messageFile} = repoOn('ticket/ABC-132')
+  writeFileSync(path.join(dir, 'file.txt'), 'content\n')
+  mkdirSync(path.join(dir, '.claude'))
+  mkdirSync(path.join(dir, 'app'))
+  mkdirSync(path.join(dir, '.pnpm-store', 'v11'), {recursive: true})
+  for (const stub of ['.bashrc', '.gitconfig', '.idea', '.mcp.json', '.claude/settings.json', '.claude/agents']) {
+    writeFileSync(path.join(dir, stub), '')
+  }
+  writeFileSync(path.join(dir, '.pnpm-store', 'v11', 'index.db'), 'sqlite')
+  writeFileSync(path.join(dir, 'app', '.keep'), '')
+  const result = runCommit(dir, messageFile)
+  assert.equal(result.status, 0, result.stderr)
+  const committed = git('show', '--name-only', '--pretty=format:', 'HEAD').trim().split('\n').sort()
+  assert.deepEqual(committed, ['app/.keep', 'file.txt'])
+})
+
+// Seen on AAC-58: a project that lists `.closeyourit/session/` in its .gitignore — a sensible line — made every
+// commit fail: git refuses an exclude pathspec that names an ignored path («paths are ignored»).
+test('commits also where the project ignores the session folder', () => {
+  const {dir, git, messageFile} = repoOn('ticket/ABC-132')
+  writeFileSync(path.join(dir, '.gitignore'), '.closeyourit/session/\n.pnpm-store/\n')
+  writeFileSync(path.join(dir, 'file.txt'), 'content\n')
+  const result = runCommit(dir, messageFile)
+  assert.equal(result.status, 0, result.stderr)
+  const files = git('show', '--name-only', '--pretty=format:', 'HEAD')
+  assert.match(files, /file\.txt/)
+  assert.doesNotMatch(files, /commit-message\.txt/)
+})

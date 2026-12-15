@@ -382,9 +382,28 @@ if git -C "$CWD" merge-base --is-ancestor "$HEAD_SHA" "origin/$BASE" 2>/dev/null
       fi
     done
   fi
+  # CYSK-49: a retry may be assigned a later number after the approved code has shipped.
+  # A local tag alone is not evidence that the remote received it.
+  SHIPPED_STABLE=""
+  if [ -z "$DONE_TAG" ]; then
+    candidates="$(git -C "$CWD" tag --contains "$ANCHOR" --merged "origin/$BASE" --list 'v*' --sort=v:refname)" \
+      || die 4 "cannot verify stable tags on origin/$BASE"
+    while IFS= read -r candidate; do
+      [[ "$candidate" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || continue
+      ref="refs/tags/$candidate"
+      remote="$(git -C "$CWD" ls-remote --refs origin "$ref")" || die 4 "cannot verify $candidate on origin"
+      [ "${remote%%[[:space:]]*}" = "$(git -C "$CWD" rev-parse "$ref")" ] || continue
+      SHIPPED_STABLE="$candidate"
+      break
+    done <<<"$candidates"
+  fi
   echo "cyi:tickets-release-staging: gia' rilasciato — il codice approvato e' gia' dentro origin/$BASE, niente da unire."
   echo "  entrato con: $ANCHOR"
-  if [ "$EXECUTE" = "true" ]; then
+  if [ -n "$SHIPPED_STABLE" ]; then
+    DONE_TAG="$SHIPPED_STABLE"
+    DONE_COMMIT="$(git -C "$CWD" rev-parse "refs/tags/$DONE_TAG^{commit}")" || die 4 "cannot read $DONE_TAG"
+    echo "  $DONE_TAG already contains the approved work, no new release needed."
+  elif [ "$EXECUTE" = "true" ]; then
     WITH_LOG="$(fold_release_files "origin/$BASE" "chore(release): release files for ${TAG:-$DONE_TAG}")"
     changelog_gate "$WITH_LOG"
     manifest_gate "$WITH_LOG"
@@ -427,7 +446,11 @@ if git -C "$CWD" merge-base --is-ancestor "$HEAD_SHA" "origin/$BASE" 2>/dev/null
   echo "  tag:    ${DONE_TAG:-<nessuno>}"
   echo "  files changed vs base:"
   git -C "$CWD" show --stat --oneline "$DONE_COMMIT" 2>/dev/null | sed 's/^/    /'
-  echo "cyi:tickets-release-staging: done (already released). Next: verify staging is green, then cyi:tickets-release-production."
+  if [ -n "$SHIPPED_STABLE" ]; then
+    echo "cyi:tickets-release-staging: done (already released). Verify the production workflow for $SHIPPED_STABLE."
+  else
+    echo "cyi:tickets-release-staging: done (already released). Next: verify staging is green, then cyi:tickets-release-production."
+  fi
   exit 0
 fi
 
@@ -553,6 +576,13 @@ run git -C "$CWD" push origin "${MERGE:-<merge>}:refs/heads/$BASE"
 if [ "$CHANNEL" = "none" ]; then
   echo "cyi:tickets-release-staging: nessun tag — su questo repository un canale di prova non esiste."
 else
+  # Another ticket may already hold this counter. Never move its tag.
+  FREE_TAG="$(next_free_prerelease "$TAG" "$CWD")" || die 2 "cannot find a free prerelease counter for $TAG"
+  is_safe_tag "$FREE_TAG" && is_prerelease_tag "$FREE_TAG" || die 2 "invalid prerelease tag: $FREE_TAG"
+  if [ "$FREE_TAG" != "$TAG" ]; then
+    echo "$TAG is already taken, using $FREE_TAG"
+    TAG="$FREE_TAG"
+  fi
   run git -C "$CWD" tag "$TAG" "${MERGE:-<merge>}"
   run git -C "$CWD" push origin "$TAG"
 fi

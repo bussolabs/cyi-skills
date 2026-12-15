@@ -195,3 +195,22 @@ test('the evidence lists the files the release carries relative to the base befo
   const evidence = r.text.slice(r.text.indexOf('files changed vs base:'))
   assert.match(evidence.split('checks on the released branch')[0], /lavoro\.md/)
 })
+
+// CYSK-49 — two tickets were given the same number: the first one used it, the second merged into
+// main and then died on `git tag` («already exists»), with the code merged and no staging. The number
+// cut is the first free one of the SAME version, never the other ticket's moved.
+test('a number already used by another ticket: the next free one of the same version is cut', () => {
+  const s = scenario()
+  mkdirSync(path.join(s.dir, 'config'), {recursive: true})
+  writeFileSync(path.join(s.dir, 'config/deploy.yml'), 'service: test\n')
+  const other = s.git('rev-parse', 'origin/main')
+  s.git('tag', 'v1.0.0-beta.1', other); s.git('push', '-q', 'origin', 'v1.0.0-beta.1')
+
+  const r = run(s, withGh({tip: s.approved}), ARGS(s, ['--head-sha', s.approved, '--execute']))
+  assert.equal(r.exitCode, 0, r.text.slice(-1500))
+  assert.match(r.text, /^\s*tag:\s*v1\.0\.0-beta\.2\b/m)
+  const tagged = (t) => execFileSync('git', ['-C', s.bare, 'rev-parse', `refs/tags/${t}^{commit}`], {encoding: 'utf8'}).trim()
+  assert.equal(tagged('v1.0.0-beta.1'), other, 'it moved the other ticket\'s number')
+  assert.equal(tagged('v1.0.0-beta.2'),
+    execFileSync('git', ['-C', s.bare, 'rev-parse', 'refs/heads/main'], {encoding: 'utf8'}).trim())
+})

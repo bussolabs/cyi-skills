@@ -43,13 +43,28 @@ WORKFLOWS="$(git -C "$CWD" status --porcelain --untracked-files=all -- .github/w
 if [ -n "$WORKFLOWS" ]; then
   die 2 "changes under .github/workflows cannot be delivered (GitHub refuses them from the CloseYourIt agent host): revert $(echo $WORKFLOWS) and name the CI change in work_report"
 fi
-EXCLUDES=(':(exclude).closeyourit/session')
+# CYSK-49 — on some hosts the same mount points show up here as EMPTY REGULAR files instead: an
+# untracked empty file at a path the sandbox denies is a placeholder, never work. pnpm's store,
+# created inside the worktree by the session, is never versioned either.
+# A project may list these folders in its own .gitignore, and git refuses an exclude that names an ignored
+# path («paths are ignored»): what the project already ignores needs no exclude here.
+EXCLUDES=()
+for scratch in .closeyourit/session .pnpm-store; do
+  git -C "$CWD" check-ignore -q "$scratch" || EXCLUDES+=(":(exclude)$scratch")
+done
+is_sandbox_placeholder() {
+  case "$1" in
+    .bashrc|.bash_profile|.bash_login|.profile|.zshrc|.zprofile|.zshenv|.zlogin|.gitconfig|.gitmodules|.ripgreprc|.mcp.json|.idea|.vscode|.claude/*) return 0 ;;
+  esac
+  return 1
+}
 while IFS= read -r -d '' path; do
-  if [ -c "$CWD/$path" ] || [ -b "$CWD/$path" ]; then
+  if [ -c "$CWD/$path" ] || [ -b "$CWD/$path" ] \
+    || { [ -f "$CWD/$path" ] && [ ! -s "$CWD/$path" ] && is_sandbox_placeholder "$path"; }; then
     EXCLUDES+=(":(exclude,literal)$path")
   fi
 done < <(git -C "$CWD" ls-files --others --exclude-standard -z)
-git -C "$CWD" add -A -- . "${EXCLUDES[@]}" || die 1 "git add failed"
+git -C "$CWD" add -A -- . ${EXCLUDES[@]+"${EXCLUDES[@]}"} || die 1 "git add failed"
 # --quiet exits != 0 when something is staged: no difference = nothing to commit.
 if git -C "$CWD" diff --cached --quiet; then
   die 2 "nothing to commit: no change staged in \"$CWD\""

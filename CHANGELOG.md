@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+- Staging picks a free beta number and recognizes published stable tags that contain the approved work. Delivery skips sandbox placeholders and the pnpm store (CYSK-49).
+
 - **New skill `kb-supersede`** — When a decision replaces an old choice, it finds the stale knowledge in the knowledge base, the CloseYourIt KB and agent memories, fixes it or marks it as history, and records the change.
 
 ## [1.0.0] - 2026-10-09
