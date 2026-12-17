@@ -91,6 +91,10 @@
     {
       "name": "code-deadcode-find",
       "manual": false
+    },
+    {
+      "name": "closeyourit-design-system",
+      "manual": false
     }
   ]
 }

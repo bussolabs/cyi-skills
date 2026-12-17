@@ -1,0 +1,4 @@
+interface:
+  display_name: "CloseYourIt Design System"
+  short_description: "Regole e componenti per le pagine di closeyourit-rails"
+  default_prompt: "Usa $cyi:closeyourit-design-system per costruire o rivedere questa pagina di closeyourit-rails."

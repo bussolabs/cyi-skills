@@ -49,6 +49,12 @@ solo per provarle.
 | Il sito non si trova su Google | `cyi:product-seo-audit` |
 | Gli assistenti AI non citano il prodotto | `cyi:product-geo-audit` |
 
+## Pagine di closeyourit-rails
+
+| Situazione | Skill |
+|---|---|
+| Costruire, rifare o rivedere una pagina (tabelle, schede, form, stati vuoti e di attesa) | `cyi:closeyourit-design-system` |
+
 ## Conoscenza
 
 | Situazione | Skill |

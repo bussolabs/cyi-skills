@@ -58,6 +58,7 @@ Start with `/cyi:setup-map`: it says which skill fits which situation.
 - `cyi:tickets-release-staging` — Step 4 of the automated CloseYourIt ticket flow, run by the agent host after a person approves the work: merges ticket/<CODE> into main and, only where a staging channel exists, pushes a prerelease tag vX.Y.Z-beta.N. CI deploys; never a local deploy. Not for the stable tag.
 - `cyi:tickets-release-production` — Step 5 of the automated CloseYourIt ticket flow, run by the agent host after a green staging: puts the STABLE tag vX.Y.Z on the sealed commit (code on the dispatch's first line). The project's CI deploys or publishes; never a local deploy. Not before staging is verified green.
 - `cyi:code-deadcode-find` — Map the code nobody calls in a Rails repository: census, three-axis reading (family, static evidence, coverage), candidates with proofs and blind spots. Never deletes; tickets only on explicit request. Trigger: "codice morto", "dead code", "cosa non viene mai chiamato".
+- `cyi:closeyourit-design-system` — Design system for closeyourit-rails member and Valhalla pages: tables, cards, kanban boards, forms, detail pages, page headers, empty, loading and error states, Ui:: components. Use when creating, rebuilding or reviewing such a page or editing ERB under app/views; also «rifai la pagina».
 
 ## Withdrawing a version
 
