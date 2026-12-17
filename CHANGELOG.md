@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-17
+
 - **New skill `closeyourit-design-system`** — The rules and `Ui::` components for closeyourit-rails pages now ship with the plugin, with two review points: honest result texts and waiting signals that match how long an action takes (CYRA-1151).
 
 - **Guides from the CLI** — `tickets-autopilot`, `tickets-triage` and `tickets-plan` now point to `cyi skills get <guide>`, so the steps always match the installed CLI. Their old workflows and scripts are gone; the release script now lives in `delivery-releases-cut` (CYCL-81).
