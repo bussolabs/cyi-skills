@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+- **Guides from the CLI** — `tickets-autopilot`, `tickets-triage` and `tickets-plan` now point to `cyi skills get <guide>`, so the steps always match the installed CLI. Their old workflows and scripts are gone; the release script now lives in `delivery-releases-cut` (CYCL-81).
+
 - Interrupts stop the driver after releasing its lease. A repeat run reports any existing ticket branch or worktree in the heartbeat and preserves it for review (CYSK-48).
 
 - Release updates only the project version constant in Ruby, TypeScript, Dart and Python. Ambiguous or unsupported declarations stop the release before the changelog changes (CYSK-50).

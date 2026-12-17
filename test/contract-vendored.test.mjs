@@ -36,7 +36,6 @@ const CONTRACTS = path.join(ROOT, 'test', 'contracts')
 const BUNDLES = [
   {contract: 'agent-result', version: 'v1', lock: 'LOCK.json'},
   {contract: 'agent-result', version: 'v2', lock: 'LOCK.v2.json'},
-  {contract: 'agent-clarification', version: 'v1', lock: 'LOCK.json'},
 ]
 
 const sha256 = (buffer) => createHash('sha256').update(buffer).digest('hex')

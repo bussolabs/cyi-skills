@@ -12,7 +12,7 @@ import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const FLOW = ['tickets-triage', 'tickets-plan', 'tickets-implement', 'tickets-release-staging', 'tickets-release-production']
+const FLOW = ['tickets-implement', 'tickets-release-staging', 'tickets-release-production']
 
 for (const skill of FLOW) {
   test(`${skill}: $ARGUMENTS stands alone inside the dispatch markers`, () => {

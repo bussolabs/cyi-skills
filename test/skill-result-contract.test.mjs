@@ -46,8 +46,6 @@ const SCHEMA = SCHEMAS[0]
 
 /** Which contract definition describes which skill's result. This is the only hand-written link. */
 const RESULT_DEFINITION = {
-  'tickets-triage': 'triage_result',
-  'tickets-plan': 'planner_result',
   'tickets-implement': 'autopilot_result',
   'tickets-release-staging': 'closer_staging_result',
   'tickets-release-production': 'closer_production_result',

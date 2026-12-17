@@ -1,5 +1,5 @@
 interface:
   display_name: "Tickets Triage"
-  short_description: "Triage one ticket in the automated flow"
+  short_description: "Triage one ticket before anyone works it"
 policy:
   allow_implicit_invocation: false

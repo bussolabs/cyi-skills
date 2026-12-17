@@ -1,6 +1,6 @@
 interface:
   display_name: "CloseYourIt Autopilot"
-  short_description: "Lavora autonomamente backlog CloseYourIt"
-  default_prompt: "Usa $cyi:tickets-autopilot per lavorare autonomamente questo backlog con heartbeat."
+  short_description: "Work one CloseYourIt ticket from claim to pull request"
+  default_prompt: "Use $cyi:tickets-autopilot to work this CloseYourIt ticket."
 policy:
   allow_implicit_invocation: false

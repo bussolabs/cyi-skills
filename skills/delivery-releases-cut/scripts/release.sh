@@ -20,7 +20,7 @@
 #   AUTOPILOT_BASE_BRANCH  branch to release (default: origin's default branch, else main)
 set -uo pipefail
 
-# Read before lib.sh, which defaults it to main.
+# Read once, before anything else can change it.
 BASE_FROM_ENV="${AUTOPILOT_BASE_BRANCH:-}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=lib.sh

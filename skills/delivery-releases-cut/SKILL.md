@@ -72,12 +72,12 @@ nella forma del progetto (di default entro 300 caratteri).
 
 ## Tag
 
-Lo script è `scripts/release.sh` della skill `cyi:tickets-autopilot`, nella cartella delle skill
-installate dell'agente corrente (`<SKILLS_DIR>` sotto):
+Lo script è `scripts/release.sh` di questa skill, nella cartella delle skill installate
+dell'agente corrente (`<SKILLS_DIR>` sotto):
 
 ```bash
-bash <SKILLS_DIR>/tickets-autopilot/scripts/release.sh <REPO_ABS> vX.Y.Z --check   # all checks, no writes
-bash <SKILLS_DIR>/tickets-autopilot/scripts/release.sh <REPO_ABS> vX.Y.Z           # changelog, commit, push branch + tag
+bash <SKILLS_DIR>/delivery-releases-cut/scripts/release.sh <REPO_ABS> vX.Y.Z --check   # all checks, no writes
+bash <SKILLS_DIR>/delivery-releases-cut/scripts/release.sh <REPO_ABS> vX.Y.Z           # changelog, commit, push branch + tag
 ```
 
 Lo script fa la meccanica; il livello lo decide questa skill. Rilascia da `AUTOPILOT_BASE_BRANCH`
