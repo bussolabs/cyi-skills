@@ -74,6 +74,10 @@ conclusione su comandi mancanti, elenchi completi o stati cambiati è passata da
    chiesto esplicitamente un flusso di triage autonomo.
 7. Riportare il codice del ticket risultante. L'URL solo se la CLI lo restituisce: non si
    costruisce a mano, perché ogni istanza CloseYourIt ha il suo indirizzo.
+8. Prima di lavorare a mano un ticket, bloccarlo alle macchine: `cyi tickets eligibility <CODE> -p <KEY>
+   --block --reason "worked by hand"`. Se lo si crea per lavorarlo subito, il blocco viene subito dopo
+   `tickets create`: una macchina lo prende entro circa un minuto. Se una macchina ci sta già lavorando,
+   non lavorarlo e dirlo all'utente.
 
 Per i segnali promuovibili usare `cyi errors promote` o `cyi metrics promote`, così restano il
 collegamento nativo e la deduplicazione lato backend. Un ticket promosso si arricchisce con i

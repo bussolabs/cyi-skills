@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+- **One owner per ticket** — `tickets-manage` now blocks a ticket for the machines before a session works it by hand, so the same work is not done twice.
+
 ## [1.1.0] - 2026-12-17
 
 - **New skill `closeyourit-design-system`** — The rules and `Ui::` components for closeyourit-rails pages now ship with the plugin, with two review points: honest result texts and waiting signals that match how long an action takes (CYRA-1151).
