@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-22
+
 - **One owner per ticket** — `tickets-manage` now blocks a ticket for the machines before a session works it by hand, so the same work is not done twice.
 
 ## [1.1.0] - 2026-12-17
