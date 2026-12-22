@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-22
+
 - **Codex plugin version** — The Codex manifest now declares the same version as the Claude one.
 
 ## [1.1.1] - 2026-12-22
