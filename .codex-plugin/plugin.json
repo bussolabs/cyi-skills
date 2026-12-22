@@ -1,6 +1,6 @@
 {
   "name": "cyi",
-  "version": "1.1.0",
+  "version": "1.1.2",
   "description": "Agent skills for CloseYourIt: tickets, triage, audits, planning, releases and backlog autopilot through the cyi CLI.",
   "author": {
     "name": "CloseYourIt"
