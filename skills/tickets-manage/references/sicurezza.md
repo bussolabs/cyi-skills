@@ -9,7 +9,7 @@ Vale per ogni agente che usa queste skill.
   `cyi secrets assets list`, `shared-list` e `versions`, `cyi shared list`, `cyi personal list`,
   `cyi vault requests list`.
 - Inventari di credenziali senza secret: `cyi tokens list`, `cyi tokens provisions show`,
-  `cyi servers tokens list`, `cyi agents tokens list`, `cyi service-accounts list` e `show`,
+  `cyi servers tokens list`, `cyi service-accounts list` e `show`,
   `cyi service-accounts tokens list`.
 - `cyi servers list`, `cyi servers show` e `cyi servers ignored-containers <id>` senza `--set` né
   `--clear`: osservabilità in sola lettura.
@@ -42,7 +42,7 @@ bloccato anche se qui non compare.
   `delete`; `cyi personal set`, `import` e `delete`; `cyi vault requests approve` e `reject`.
 - **Creare, ruotare o revocare credenziali e accessi**: `cyi tokens create`, `provision`, `rotate`
   e `revoke`, `cyi tokens provisions retry`; `cyi servers tokens create` e `revoke`;
-  `cyi agents tokens create` e `revoke`; `cyi service-accounts create`, `update` (cambia dove legge
+  `cyi service-accounts create`, `update` (cambia dove legge
   i segreti) e `delete`, `cyi service-accounts tokens create` e `revoke`; `cyi invitations create`
   e `resend` (stampano il link di accesso) e `revoke`; `cyi members remove`, `set-role` e
   `set-access`. I comandi `create` e `rotate` mostrano il secret una sola volta.
