@@ -26,16 +26,12 @@ altre partono anche da sole quando la richiesta corrisponde.
 4. `/cyi:tickets-autopilot` lavora un ticket da solo, fino alla proposta di modifica (guida: `cyi skills get autopilot`).
 5. `cyi:delivery-releases-cut` taglia il rilascio con il tag; GitHub Actions fa il deploy.
 
-## Il flusso automatico di un ticket
-
-Queste le avvia l'agent host di CloseYourIt, una dopo l'altra, su un ticket alla volta. A mano servono
-solo per provarle.
+## Prima di lavorare un ticket
 
 1. `/cyi:tickets-triage` classifica il ticket e chiede ciò che manca (guida: `cyi skills get triage`).
 2. `/cyi:tickets-plan` scrive il piano da far approvare (guida: `cyi skills get plan`).
-3. `/cyi:tickets-implement` fa il lavoro e apre la proposta di modifica.
-4. `/cyi:tickets-release-staging` unisce il lavoro approvato e lo porta in prova.
-5. `/cyi:tickets-release-production` lo porta in produzione.
+
+Poi `/cyi:tickets-autopilot` fa il lavoro e `cyi:delivery-releases-cut` lo rilascia.
 
 ## Qualcosa non va
 

@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [2.0.0] - 2027-01-01
+
+- **Removed: the three machine steps** — `tickets-implement`, `tickets-release-staging` and `tickets-release-production` are gone: only the retired agent host ran them. Use `tickets-autopilot` to work a ticket and `delivery-releases-cut` to release it.
+
+- **Retired commands** — `tickets-manage` no longer names `cyi agents tokens` or the ticket eligibility choice, which CloseYourIt removed.
+
 ## [1.1.2] - 2026-12-22
 
 - **Codex plugin version** — The Codex manifest now declares the same version as the Claude one.

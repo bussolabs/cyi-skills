@@ -77,18 +77,6 @@
       "manual": true
     },
     {
-      "name": "tickets-implement",
-      "manual": true
-    },
-    {
-      "name": "tickets-release-staging",
-      "manual": true
-    },
-    {
-      "name": "tickets-release-production",
-      "manual": true
-    },
-    {
       "name": "code-deadcode-find",
       "manual": false
     },
