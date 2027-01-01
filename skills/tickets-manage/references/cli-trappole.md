@@ -26,13 +26,7 @@ Comportamenti della CLI e del server che fanno arrivare a conclusioni sbagliate.
 ## Stato e aggiornamenti dei ticket
 
 - `cyi tickets update` cambia solo i campi passati; `--clear <campo>` ne svuota uno apposta.
-  `--replace` svuota ogni campo omesso: per una modifica parziale si usa l'update semplice. Ogni
-  update fa ricalcolare `agent_eligibility`: un'analisi che nomina un pezzo server mancante o
-  lascia una domanda in `**Aperto:**` porta il ticket a `blocked`; rispondere e riscrivere lo
-  riporta ad `allowed`. Vault o deploy nell'analisi lo tengono `blocked`: si spezza il ticket.
-- `R409-TICKET-020` su `tickets status`: una lavorazione automatica tiene lo stato fino a 24 ore
-  dall'ultimo segno di vita; `lease release` non lo scioglie. Prima di lavorare a mano un ticket
-  `allowed`: `cyi tickets eligibility <CODE> -p <KEY> --block --reason "..."`.
+  `--replace` svuota ogni campo omesso: per una modifica parziale si usa l'update semplice.
 - `R422-TICKET-014`: il ticket dipende da un altro non chiuso (`cyi tickets dependencies list`).
   Conta lo stato del bloccante, non il suo codice.
 - Il commento passa anche quando lo stato è bloccato: cambiare stato **prima** di commentare

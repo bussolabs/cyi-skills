@@ -147,10 +147,8 @@ cyi tickets create -p ABC --kind bug \
 - Assets (mockup) **dopo** la creazione, via `cyi tickets attach`, se rendono il ticket più chiaro.
 - Domande nella **sezione Domande** (`cyi tickets questions ask`), mai come commento né nel corpo.
 - Prima di creare, SEMPRE cercare i duplicati (`cyi tickets list`), come dice la `SKILL.md`.
-- Un ticket `Open` e lavorabile può essere preso da un agente automatico entro pochi minuti dalla
-  creazione. Se lo lavori tu in sessione, subito dopo il `create` lancia
-  `cyi tickets eligibility <CODE> -p <KEY> --block`. Metti nel corpo **tutte** le decisioni: un worker
-  già partito legge i commenti solo all'avvio.
+- Metti nel corpo **tutte** le decisioni: chi ha già iniziato a lavorare il ticket legge i commenti solo
+  all'avvio.
 - `In Review` non prova la consegna: il commento «Fatto» di un agente non è codice. Prima di
   `cyi tickets approve` (che porta il ticket al primo stato di chiusura) verifica che il codice sia
   raggiungibile dal ramo principale: `git branch -r --contains <sha>` deve includere il ramo
